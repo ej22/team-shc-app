@@ -321,80 +321,16 @@
           </div>
         </div>
 
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- TAB 2: WORKOUT (INTERACTIVE LOGBOOK)                         -->
-      <!-- ============================================================ -->
-      <section id="tab-workout" class="tab-panel hidden space-y-4">
-
-        <!-- Segmented Toggle: Today's Plan | Logbook History -->
-        <div class="flex items-center bg-slate-900 p-1 rounded-2xl border border-slate-800">
-          <button type="button" id="btn-workout-plan" onclick="setWorkoutView('plan')" class="flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm">
-            Current Plan
-          </button>
-          <button type="button" id="btn-workout-history" onclick="setWorkoutView('history')" class="flex-1 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
-            Logbook History
-          </button>
-        </div>
-
-        <!-- CURRENT PLAN VIEW -->
-        <div id="workout-plan-view" class="space-y-4">
-          <!-- Workout Header & Progress -->
-          <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-            <div class="flex items-start justify-between">
-              <div>
-                <span id="workout-day-subtitle" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Tuesday • Lower Body & Core</span>
-                <h2 class="text-xl font-extrabold text-white mt-0.5">Interactive Logbook</h2>
-              </div>
-              <div class="text-right">
-                <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Sets Done</p>
-                <p id="sets-completed-text" class="text-sm font-extrabold text-emerald-400">0 / 21</p>
-              </div>
+        <!-- Supplements Card -->
+        <div id="supplements-card" class="hidden rounded-3xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-white">Daily Supplements</h2>
+              <p class="text-[11px] text-slate-400">Assigned protocol</p>
             </div>
-            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div id="workout-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
-            </div>
+            <span id="supplements-count" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-400">0</span>
           </div>
-
-          <!-- Inline Rest Timer Bar -->
-          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rest Timer</span>
-              <span id="rest-timer-display" class="text-sm font-extrabold text-emerald-400 tabular-nums">01:30</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="startRestTimer(60)" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300 hover:bg-slate-700">60s</button>
-              <button type="button" onclick="startRestTimer(90)" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300 hover:bg-slate-700">90s</button>
-              <button type="button" onclick="startRestTimer(120)" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300 hover:bg-slate-700">2m</button>
-              <button type="button" onclick="stopRestTimer()" class="px-2 py-1 rounded-lg bg-rose-500/20 text-[10px] font-bold text-rose-300 hover:bg-rose-500/30">Stop</button>
-            </div>
-          </div>
-
-          <!-- Horizontal Workout Day/Session Switcher -->
-          <div id="workout-day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-          <!-- Dynamic Exercise Cards Container -->
-          <div id="exercise-list" class="space-y-3"></div>
-
-          <!-- Finish & Sync Button -->
-          <button type="button" onclick="finishAndSyncWorkout()" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/20">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-            <span>Finish & Sync to Sheet</span>
-          </button>
-        </div>
-
-        <!-- LOGBOOK HISTORY VIEW -->
-        <div id="workout-history-view" class="hidden space-y-3">
-          <div>
-            <h2 class="text-xl font-extrabold text-white">Previous Workouts</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Your last 30 logged sessions from <span class="text-emerald-400 font-semibold">Workout_Logs</span></p>
-          </div>
-          <div id="workout-history-list" class="space-y-3">
-            <p class="text-xs text-slate-500 text-center py-6">No logged workouts found yet.</p>
-          </div>
+          <div id="supplements-list" class="space-y-2"></div>
         </div>
 
       </section>
@@ -749,6 +685,7 @@
     let lastExerciseLogs = {};
     let workoutHistory = [];
     let progressSeries = [];
+    let supplementsList = [];
     let activeChartType = 'bw';
     const pendingPhotos = { front: '', side: '', back: '' };
     let restTimerInterval = null;
@@ -785,41 +722,41 @@
       }
     }
 
-    function openTodaySession() {
-      // If a session was actually logged today, open the Logbook History view so they see their logged sets
-      if (liveWeeklyStats && liveWeeklyStats.todayCompleted && workoutHistory.length > 0) {
-        switchTab('workout');
-        setWorkoutView('history');
+    function renderSupplements() {
+      const card = document.getElementById('supplements-card');
+      const listEl = document.getElementById('supplements-list');
+      const countEl = document.getElementById('supplements-count');
+      if (!card || !listEl) return;
+
+      if (!Array.isArray(supplementsList) || supplementsList.length === 0) {
+        card.classList.add('hidden');
         return;
       }
 
-      const todayName = getTodayDayName();
-      const match = allWorkouts.find(w => String(w.day || '').trim().toLowerCase() === todayName.toLowerCase());
-      if (match) {
-        selectedDay = match.day;
-        renderExercises();
-      }
-      switchTab('workout');
-      setWorkoutView('plan');
-    }
-
-    function setWorkoutView(view) {
-      const btnPlan = document.getElementById('btn-workout-plan');
-      const btnHistory = document.getElementById('btn-workout-history');
-      const planView = document.getElementById('workout-plan-view');
-      const historyView = document.getElementById('workout-history-view');
-      if (view === 'history') {
-        btnHistory.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm';
-        btnPlan.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white';
-        planView.classList.add('hidden');
-        historyView.classList.remove('hidden');
-        renderWorkoutHistory();
-      } else {
-        btnPlan.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm';
-        btnHistory.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white';
-        historyView.classList.add('hidden');
-        planView.classList.remove('hidden');
-      }
+      card.classList.remove('hidden');
+      if (countEl) countEl.textContent = `${supplementsList.length}`;
+      listEl.innerHTML = supplementsList.map(s => {
+        const url = String(s.Product_URL || '').trim();
+        return `
+          <div class="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-xs font-extrabold text-white">${s.Supplement_Name || ''}</h3>
+              <span class="shrink-0 px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-bold text-emerald-400">${s.Dosage || ''}</span>
+            </div>
+            <p class="text-[11px] text-slate-300">
+              ${s.Times_Per_Day ? `<span class="font-semibold text-white">${s.Times_Per_Day}</span>` : ''}
+              ${s.Times_Per_Day && s.When_To_Take ? ' • ' : ''}
+              ${s.When_To_Take || ''}
+            </p>
+            ${s.Notes ? `<p class="text-[10px] text-slate-400">${s.Notes}</p>` : ''}
+            ${url ? `
+              <a href="${url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 pt-0.5 text-[10px] font-bold text-sky-400 hover:underline">
+                <span>View Recommended Product →</span>
+              </a>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     function renderWorkoutHistory() {
@@ -1020,6 +957,7 @@
     function renderExercises() {
       renderWorkoutDayTabs();
       const container = document.getElementById('exercise-list');
+      if (!container) return;
       container.innerHTML = exercises.map(ex => {
         const isCardio = isCardioExercise(ex);
         const setArr = completedSets[ex.id] || Array(isCardio ? 1 : (ex.defaultSets || 3)).fill(false);
@@ -1147,6 +1085,23 @@
       }
       renderExercises();
     }
+
+    function toggleCardioDone(id) {
+      if (!completedSets[id]) return;
+      completedSets[id][0] = !completedSets[id][0];
+      renderExercises();
+    }
+
+    function openTodaySession() {
+      const todayName = getTodayDayName();
+      const hasToday = allWorkouts.some(w => String(w.day || '').trim().toLowerCase() === todayName.toLowerCase());
+      if (hasToday) {
+        selectedDay = todayName;
+      }
+      switchTab('workout');
+      renderExercises();
+    }
+
     function checkPrBadge(exId, idx, prevWeight, prevReps) {
       const badge = document.getElementById(`pr-${exId}-${idx}`);
       const wInput = document.getElementById(`w-${exId}-${idx}`);
@@ -1556,6 +1511,10 @@
           if (Array.isArray(data.progressSeries)) {
             progressSeries = data.progressSeries;
             renderProgressChart();
+          }
+          if (Array.isArray(data.supplements)) {
+            supplementsList = data.supplements;
+            renderSupplements();
           }
           if (data.latestDailyLog) {
             const log = data.latestDailyLog;
