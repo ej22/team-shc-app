@@ -428,9 +428,23 @@
   </div>
 
   <script>
+    // ==================== SAFE STORAGE HELPERS ====================
+    function safeGet(key, fallback = '') {
+      try {
+        return localStorage.getItem(key) || fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
     // ==================== STATE ====================
-    let apiUrl = localStorage.getItem('shc_api_url') || '';
-    let clientId = localStorage.getItem('shc_client_id') || 'SHC_01';
+    let apiUrl = safeGet('shc_api_url', '');
+    let clientId = safeGet('shc_client_id', 'SHC_01');
     let liveClientTargets = {
       TD: { cals: 1936, protein: 194, carbs: 145, fat: 65 },
       RD: { cals: 1720, protein: 194, carbs: 84, fat: 68 },
@@ -549,19 +563,18 @@
     function saveApiSettings() {
       apiUrl = document.getElementById('api-url-input').value.trim();
       clientId = (document.getElementById('client-id-input').value.trim() || 'SHC_01').toUpperCase();
-      localStorage.setItem('shc_api_url', apiUrl);
-      localStorage.setItem('shc_client_id', clientId);
+      safeSet('shc_api_url', apiUrl);
+      safeSet('shc_client_id', clientId);
       closeApiSettings();
       fetchLiveClientData();
     }
 
     // ==================== DATA FETCHING ====================
     async function fetchLiveClientData() {
-      // Allow URL query override (?clientId=SHC_02)
       const params = new URLSearchParams(window.location.search);
       if (params.get('clientId')) {
         clientId = params.get('clientId').trim().toUpperCase();
-        localStorage.setItem('shc_client_id', clientId);
+        safeSet('shc_client_id', clientId);
       }
 
       if (!apiUrl) {
@@ -576,9 +589,18 @@
       }
 
       setLoading(true, 'Loading your plan...');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
       try {
-        const res = await fetch(`${apiUrl}?clientId=${encodeURIComponent(clientId)}`);
-        const data = await res.json();
+        const res = await fetch(`${apiUrl}?clientId=${encodeURIComponent(clientId)}`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('Sheet returned HTML instead of JSON — check deployment access (Anyone)');
+        }
         if (data.status !== 'ok') throw new Error(data.message || 'API error');
 
         if (data.client) {
@@ -606,7 +628,6 @@
             steps: data.client.Step_Target || 10000
           };
 
-          // Conditional Menstrual Cycle Card
           const isFemale = String(data.client.Sex || '').trim().toLowerCase() === 'female';
           document.getElementById('weekly-cycle-card')?.classList.toggle('hidden', !isFemale);
         }
@@ -657,8 +678,9 @@
         renderProgressChart();
         setDayMode('TD');
       } catch (err) {
-        console.error(err);
-        showToast('Could not reach sheet — using demo data');
+        clearTimeout(timeoutId);
+        console.error('TEAM SHC fetch error:', err);
+        showToast(err.name === 'AbortError' ? 'Sheet timed out — using demo data' : (err.message || 'Could not reach sheet — using demo data'), 4500);
         allPrograms = DEMO_PROGRAMS;
         renderSupplements(DEMO_SUPPLEMENTS);
         renderWeeklySplit();
@@ -667,6 +689,7 @@
         renderProgressChart();
         setDayMode('TD');
       } finally {
+        clearTimeout(timeoutId);
         setLoading(false);
       }
     }
