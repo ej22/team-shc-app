@@ -662,6 +662,52 @@
     // ================================================================
     // DATA MODEL (Directly mapped from coach's TEAM SHC spreadsheet)
     // ================================================================
+    function switchTab(tab) {
+      ['dashboard', 'workout', 'checkin'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (nav) {
+          nav.className = t === tab
+            ? 'flex flex-col items-center gap-1 text-emerald-400 transition-colors'
+            : 'flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300 transition-colors';
+        }
+      });
+      const vp = document.getElementById('app-viewport');
+      if (vp) vp.scrollTop = 0;
+    }
+
+    function setDayMode(mode) {
+      const btnTd = document.getElementById('btn-td');
+      const btnRd = document.getElementById('btn-rd');
+      const labelEl = document.getElementById('target-day-label');
+      const isTd = mode === 'TD';
+
+      if (btnTd && btnRd) {
+        btnTd.className = isTd
+          ? 'px-3.5 py-1 rounded-full text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm'
+          : 'px-3.5 py-1 rounded-full text-xs font-bold transition-all text-slate-400 hover:text-white';
+        btnRd.className = !isTd
+          ? 'px-3.5 py-1 rounded-full text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm'
+          : 'px-3.5 py-1 rounded-full text-xs font-bold transition-all text-slate-400 hover:text-white';
+      }
+      if (labelEl) labelEl.textContent = isTd ? 'Training Day (TD) Fuel' : 'Rest Day (RD) Fuel';
+
+      const cals = isTd ? liveClientTargets.tdCals : liveClientTargets.rdCals;
+      const p = isTd ? liveClientTargets.tdP : liveClientTargets.rdP;
+      const f = isTd ? liveClientTargets.tdF : liveClientTargets.rdF;
+      const c = isTd ? liveClientTargets.tdC : liveClientTargets.rdC;
+
+      const calsEl = document.getElementById('target-calories');
+      const pEl = document.getElementById('target-protein');
+      const fEl = document.getElementById('target-fat');
+      const cEl = document.getElementById('target-carbs');
+      if (calsEl) calsEl.textContent = cals > 0 ? cals.toLocaleString() : '--';
+      if (pEl) pEl.textContent = p > 0 ? `${p}g` : '--g';
+      if (fEl) fEl.textContent = f > 0 ? `${f}g` : '--g';
+      if (cEl) cEl.textContent = c > 0 ? `${c}g` : '--g';
+    }
+
     function getTodayDayName() {
       const jsDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       return jsDays[new Date().getDay()];
