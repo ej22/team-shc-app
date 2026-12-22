@@ -157,38 +157,11 @@
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
               <span id="goal-summary-pill" class="text-[11px] font-semibold text-slate-200">Syncing profile...</span>
             </div>
-          </div>
-          <div id="client-initials" ondblclick="openApiSettings()" title="Double-tap for Settings" class="w-11 h-11 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-sm font-bold text-emerald-400 shrink-0 cursor-pointer">
-            --
+            <div id="streak-badge" class="hidden inline-flex items-center gap-1 mt-2 ml-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-300">
+              <span id="streak-badge-text">0-day streak</span>
+            </div>
           </div>
         </div>
-
-        <!-- Prominent New Coach Feedback Banner -->
-        <button type="button" onclick="openWeeklyCheckInFromBanner()" class="w-full text-left rounded-3xl bg-gradient-to-br from-emerald-500/20 via-teal-900/40 to-slate-900 border border-emerald-500/40 p-4 shadow-lg shadow-emerald-950/40 hover:border-emerald-400/70 active:scale-[0.99] transition-all group">
-          <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-              </svg>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  New Coach Feedback
-                </span>
-                <span id="dash-feedback-date" class="text-[10px] font-medium text-slate-400">—</span>
-              </div>
-              <p id="dash-feedback-text" class="text-xs text-slate-200 leading-relaxed mt-1.5">
-                No coach feedback posted yet.
-              </p>
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 mt-2 group-hover:translate-x-0.5 transition-transform">
-                View Weekly Check-In
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </span>
-            </div>
-          </div>
-        </button>
 
         <!-- Quick Stats Strip -->
         <div class="grid grid-cols-4 gap-2">
@@ -584,7 +557,10 @@
 
           <!-- Progress Photos -->
           <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Progress Photos (Drive Upload)</h3>
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Progress Photos (Drive Upload)</h3>
+              <a id="latest-photos-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[10px] font-bold text-emerald-400 hover:underline">Last Folder →</a>
+            </div>
             <div class="grid grid-cols-3 gap-2">
               <label class="relative aspect-[3/4] rounded-2xl bg-slate-950 border border-dashed border-slate-700 flex flex-col items-center justify-center cursor-pointer overflow-hidden">
                 <img id="photo-preview-front" class="hidden w-full h-full object-cover" alt="Front photo" />
@@ -1023,6 +999,11 @@
 
             <!-- Set Logging Rows -->
             <div class="${ex.expanded ? 'block' : 'hidden'} px-3.5 pb-3.5 pt-1 border-t border-slate-800/70 space-y-2">
+              ${ex.coachNotes ? `
+                <p class="mt-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-300 leading-snug">
+                  <span class="font-bold text-emerald-400">Coach Note:</span> ${ex.coachNotes}
+                </p>
+              ` : ''}
               ${ex.videoUrl ? `
                 <a href="${ex.videoUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-[11px] font-bold text-sky-400 hover:bg-sky-500/25 transition">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -1041,15 +1022,16 @@
                 const prevText = prevSet && (prevSet.weight || prevSet.reps)
                   ? `Last: ${prevSet.weight ? prevSet.weight + 'kg' : ''}${prevSet.weight && prevSet.reps ? ' × ' : ''}${prevSet.reps || ''}`
                   : '';
+                const prevWeightNum = prevSet ? parseFloat(prevSet.weight) : NaN;
                 return `
                   <div class="p-1.5 rounded-xl transition-colors ${isDone ? 'bg-emerald-500/10' : 'bg-slate-950/60'}">
                     <div class="grid grid-cols-12 items-center gap-2">
                       <span class="col-span-2 text-xs font-bold ${isDone ? 'text-emerald-400' : 'text-slate-300'} pl-1.5">#${idx + 1}</span>
                       <div class="col-span-4">
-                        <input type="text" value="${ex.defaultWeight}" aria-label="Weight for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+                        <input id="w-${ex.id}-${idx}" type="text" value="${ex.defaultWeight}" oninput="checkPrBadge('${ex.id}', ${idx}, ${isNaN(prevWeightNum) ? 'null' : prevWeightNum})" aria-label="Weight for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
                       </div>
                       <div class="col-span-4">
-                        <input type="number" value="${ex.defaultReps}" aria-label="Reps for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+                        <input id="r-${ex.id}-${idx}" type="number" value="${ex.defaultReps}" aria-label="Reps for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
                       </div>
                       <div class="col-span-2 flex justify-end">
                         <button type="button" onclick="toggleSetDone('${ex.id}', ${idx})" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all ${isDone ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/40' : 'bg-slate-800 text-slate-500 hover:text-slate-300'}">
@@ -1059,7 +1041,10 @@
                         </button>
                       </div>
                     </div>
-                    ${prevText ? `<p class="text-[10px] font-medium text-slate-400 pl-1.5 pt-1">${prevText}</p>` : ''}
+                    <div class="flex items-center justify-between px-1.5 pt-1">
+                      <span class="text-[10px] font-medium text-slate-400">${prevText}</span>
+                      <span id="pr-${ex.id}-${idx}" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[9px] font-extrabold text-amber-300">🏆 PR!</span>
+                    </div>
                   </div>
                 `;
               }).join('')}
@@ -1093,64 +1078,15 @@
       renderExercises();
     }
 
-    // ================================================================
-    // NAVIGATION & TD/RD TOGGLE
-    // ================================================================
-    function switchTab(tabName) {
-      const tabs = ['dashboard', 'workout', 'checkin'];
-      tabs.forEach(t => {
-        const panel = document.getElementById(`tab-${t}`);
-        const navBtn = document.getElementById(`nav-${t}`);
-        if (t === tabName) {
-          panel.classList.remove('hidden');
-          navBtn.classList.remove('text-slate-500', 'hover:text-slate-300');
-          navBtn.classList.add('text-emerald-400');
-        } else {
-          panel.classList.add('hidden');
-          navBtn.classList.add('text-slate-500', 'hover:text-slate-300');
-          navBtn.classList.remove('text-emerald-400');
-        }
-      });
-      const subtitles = {
-        dashboard: 'Client Portal',
-        workout: 'Interactive Logbook',
-        checkin: 'Daily Check-In'
-      };
-      document.getElementById('header-subtitle').textContent = subtitles[tabName];
-      document.getElementById('app-viewport').scrollTop = 0;
-    }
-
-    function setDayMode(mode) {
-      const btnTd = document.getElementById('btn-td');
-      const btnRd = document.getElementById('btn-rd');
-      const label = document.getElementById('target-day-label');
-      const cals = document.getElementById('target-calories');
-      const carbs = document.getElementById('target-carbs');
-      const fat = document.getElementById('target-fat');
-      const protein = document.getElementById('target-protein');
-      const bar = document.getElementById('calories-bar');
-      const pct = document.getElementById('calories-pct');
-
-      if (mode === 'TD') {
-        btnTd.className = 'px-3.5 py-1 rounded-full text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm';
-        btnRd.className = 'px-3.5 py-1 rounded-full text-xs font-bold transition-all text-slate-400 hover:text-white';
-        label.textContent = 'Training Day (TD) Fuel';
-        cals.textContent = liveClientTargets.tdCals.toLocaleString();
-        protein.textContent = liveClientTargets.tdP + 'g';
-        fat.textContent = liveClientTargets.tdF + 'g';
-        carbs.textContent = liveClientTargets.tdC + 'g';
-        bar.style.width = '100%';
-        pct.textContent = 'Daily Target';
+    function checkPrBadge(exId, idx, prevWeight) {
+      const badge = document.getElementById(`pr-${exId}-${idx}`);
+      const input = document.getElementById(`w-${exId}-${idx}`);
+      if (!badge || !input || prevWeight === null) return;
+      const typed = parseFloat(input.value);
+      if (!isNaN(typed) && typed > prevWeight) {
+        badge.classList.remove('hidden');
       } else {
-        btnRd.className = 'px-3.5 py-1 rounded-full text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm';
-        btnTd.className = 'px-3.5 py-1 rounded-full text-xs font-bold transition-all text-slate-400 hover:text-white';
-        label.textContent = 'Rest Day (RD) Recovery';
-        cals.textContent = liveClientTargets.rdCals.toLocaleString();
-        protein.textContent = liveClientTargets.rdP + 'g';
-        fat.textContent = liveClientTargets.rdF + 'g';
-        carbs.textContent = liveClientTargets.rdC + 'g';
-        bar.style.width = '100%';
-        pct.textContent = 'Daily Target';
+        badge.classList.add('hidden');
       }
     }
 
@@ -1502,32 +1438,32 @@
             if (workoutsStatEl) workoutsStatEl.textContent = wText;
             if (cardioStatEl) cardioStatEl.textContent = cText;
             if (weeklyAdhEl) weeklyAdhEl.textContent = `W:${wText} C:${cText}`;
+            const streakBadge = document.getElementById('streak-badge');
+            const streakText = document.getElementById('streak-badge-text');
+            if (streakBadge && streakText && data.weeklyStats.streak > 0) {
+              streakText.textContent = `🔥 ${data.weeklyStats.streak}-day streak`;
+              streakBadge.classList.remove('hidden');
+            }
             renderTodaySessionCard();
           }
 
-          if (data.lastLogs && typeof data.lastLogs === 'object') {
-            lastExerciseLogs = data.lastLogs;
+          if (data.lastMeasurements) {
+            const m = data.lastMeasurements;
+            const wEl = document.getElementById('weekly-waist');
+            const hEl = document.getElementById('weekly-hips');
+            const tEl = document.getElementById('weekly-thighs');
+            const aEl = document.getElementById('weekly-arms');
+            if (wEl && m.waist) wEl.placeholder = `Last: ${m.waist} cm`;
+            if (hEl && m.hips) hEl.placeholder = `Last: ${m.hips} cm`;
+            if (tEl && m.thighs) tEl.placeholder = `Last: ${m.thighs} cm`;
+            if (aEl && m.arms) aEl.placeholder = `Last: ${m.arms} cm`;
           }
-          if (Array.isArray(data.workoutHistory)) {
-            workoutHistory = data.workoutHistory;
-            renderWorkoutHistory();
-          }
-          if (Array.isArray(data.progressSeries)) {
-            progressSeries = data.progressSeries;
-            renderProgressChart();
-          }
-          if (data.latestFeedback) {
-            const fbText = String(data.latestFeedback.Coach_Feedback || '').trim();
-            const fbDate = String(data.latestFeedback.Date || '').trim();
-            const dashFbDate = document.getElementById('dash-feedback-date');
-            const dashFbText = document.getElementById('dash-feedback-text');
-            const wkFbDate = document.getElementById('weekly-feedback-date');
-            const wkFbText = document.getElementById('weekly-feedback-text');
-            if (fbText) {
-              if (dashFbDate) dashFbDate.textContent = fbDate || 'Latest';
-              if (dashFbText) dashFbText.textContent = fbText;
-              if (wkFbDate) wkFbDate.textContent = fbDate || 'Latest';
-              if (wkFbText) wkFbText.textContent = fbText;
+
+          if (data.latestPhotosUrl) {
+            const linkEl = document.getElementById('latest-photos-link');
+            if (linkEl) {
+              linkEl.href = data.latestPhotosUrl;
+              linkEl.classList.remove('hidden');
             }
           }
           if (data.latestDailyLog) {
@@ -1581,6 +1517,7 @@
                 defaultReps: String(p.Target_Reps || '10').split('-')[0],
                 defaultWeight: String(p.Default_Weight || 'BW'),
                 videoUrl: String(p.Demo_Video_URL || '').trim(),
+                coachNotes: String(p.Coach_Notes || '').trim(),
                 supersetColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
                 expanded: i === 0
               };
@@ -1622,13 +1559,15 @@
       exercises.forEach(ex => {
         (completedSets[ex.id] || []).forEach((done, idx) => {
           if (done) {
+            const wInput = document.getElementById(`w-${ex.id}-${idx}`);
+            const rInput = document.getElementById(`r-${ex.id}-${idx}`);
             sets.push({
               sessionName: ex.sessionName || selectedDay || 'Workout',
               order: ex.code,
               exerciseName: ex.name,
               setNumber: idx + 1,
-              weight: ex.defaultWeight,
-              reps: ex.defaultReps,
+              weight: wInput ? wInput.value : ex.defaultWeight,
+              reps: rInput ? rInput.value : ex.defaultReps,
               completed: true
             });
           }
