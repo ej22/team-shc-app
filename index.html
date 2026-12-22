@@ -336,6 +336,74 @@
       </section>
 
       <!-- ============================================================ -->
+      <!-- TAB 2: WORKOUT (SESSION LOGGING & LOGBOOK HISTORY)           -->
+      <!-- ============================================================ -->
+      <section id="tab-workout" class="tab-panel hidden space-y-4">
+
+        <!-- Header & Day Selector Tabs -->
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h1 class="text-xl font-extrabold tracking-tight text-white">Workouts</h1>
+              <p id="workout-day-subtitle" class="text-xs text-slate-400 mt-0.5">Select a session to begin</p>
+            </div>
+            <!-- Rest Timer Pill -->
+            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-slate-900 border border-slate-800 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="rest-timer-display" class="text-xs font-extrabold text-white tabular-nums">01:30</span>
+              <button type="button" onclick="stopRestTimer()" class="ml-1 text-[10px] font-bold text-slate-400 hover:text-white">✕</button>
+            </div>
+          </div>
+
+          <!-- Quick Rest Timer Presets -->
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Rest:</span>
+            <button type="button" onclick="startRestTimer(60)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400 transition">60s</button>
+            <button type="button" onclick="startRestTimer(90)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400 transition">90s</button>
+            <button type="button" onclick="startRestTimer(120)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400 transition">120s</button>
+            <button type="button" onclick="startRestTimer(180)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400 transition">3m</button>
+          </div>
+
+          <!-- Horizontal Day Tabs -->
+          <div id="workout-day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Session Progress Bar -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-slate-400">Session Progress</span>
+            <span id="sets-completed-text" class="font-extrabold text-emerald-400">0 / 0</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="workout-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Exercise List -->
+        <div id="exercise-list" class="space-y-3"></div>
+
+        <!-- Finish & Sync Button -->
+        <button type="button" onclick="finishAndSyncWorkout()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>Finish &amp; Sync to Sheet</span>
+        </button>
+
+        <!-- Logbook History Section -->
+        <div class="pt-4 border-t border-slate-800/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">Logbook History</h2>
+            <span class="text-[10px] font-semibold text-slate-400">Recent Sessions</span>
+          </div>
+          <div id="workout-history-list" class="space-y-3">
+            <p class="text-xs text-slate-500 text-center py-6">No logged workouts found yet.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
       <!-- TAB 3: CHECK-IN (DAILY LOG | WEEKLY CHECK-IN)                -->
       <!-- ============================================================ -->
       <section id="tab-checkin" class="tab-panel hidden space-y-4">
