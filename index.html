@@ -1512,6 +1512,18 @@
               linkEl.classList.remove('hidden');
             }
           }
+
+          if (data.lastLogs && typeof data.lastLogs === 'object') {
+            lastExerciseLogs = data.lastLogs;
+          }
+          if (Array.isArray(data.workoutHistory)) {
+            workoutHistory = data.workoutHistory;
+            renderWorkoutHistory();
+          }
+          if (Array.isArray(data.progressSeries)) {
+            progressSeries = data.progressSeries;
+            renderProgressChart();
+          }
           if (data.latestDailyLog) {
             const log = data.latestDailyLog;
             const weightEl = document.getElementById('input-weight');
