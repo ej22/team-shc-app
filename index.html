@@ -1072,12 +1072,16 @@
                   ? `Last: ${prevSet.weight ? prevSet.weight + 'kg' : ''}${prevSet.weight && prevSet.reps ? ' × ' : ''}${prevSet.reps || ''}`
                   : '';
                 const prevWeightNum = prevSet ? parseFloat(prevSet.weight) : NaN;
+                const prevRepsNum = prevSet ? parseFloat(prevSet.reps) : NaN;
                 return `
                   <div class="p-1.5 rounded-xl transition-colors ${isDone ? 'bg-emerald-500/10' : 'bg-slate-950/60'}">
                     <div class="grid grid-cols-12 items-center gap-2">
                       <span class="col-span-2 text-xs font-bold ${isDone ? 'text-emerald-400' : 'text-slate-300'} pl-1.5">#${idx + 1}</span>
                       <div class="col-span-4">
-                        <input id="w-${ex.id}-${idx}" type="text" value="${ex.defaultWeight}" oninput="checkPrBadge('${ex.id}', ${idx}, ${isNaN(prevWeightNum) ? 'null' : prevWeightNum})" aria-label="Weight for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+                        <input id="w-${ex.id}-${idx}" type="text" value="${ex.defaultWeight}" oninput="checkPrBadge('${ex.id}', ${idx}, ${isNaN(prevWeightNum) ? 'null' : prevWeightNum}, ${isNaN(prevRepsNum) ? 'null' : prevRepsNum})" aria-label="Weight for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+                      </div>
+                      <div class="col-span-4">
+                        <input id="r-${ex.id}-${idx}" type="number" value="${ex.defaultReps}" oninput="checkPrBadge('${ex.id}', ${idx}, ${isNaN(prevWeightNum) ? 'null' : prevWeightNum}, ${isNaN(prevRepsNum) ? 'null' : prevRepsNum})" aria-label="Reps for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
                       </div>
                       <div class="col-span-4">
                         <input id="r-${ex.id}-${idx}" type="number" value="${ex.defaultReps}" aria-label="Reps for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
@@ -1120,19 +1124,19 @@
       }
       renderExercises();
     }
-
-    function toggleCardioDone(id) {
-      if (!completedSets[id]) completedSets[id] = [false];
-      completedSets[id][0] = !completedSets[id][0];
-      renderExercises();
-    }
-
-    function checkPrBadge(exId, idx, prevWeight) {
+    function checkPrBadge(exId, idx, prevWeight, prevReps) {
       const badge = document.getElementById(`pr-${exId}-${idx}`);
-      const input = document.getElementById(`w-${exId}-${idx}`);
-      if (!badge || !input || prevWeight === null) return;
-      const typed = parseFloat(input.value);
-      if (!isNaN(typed) && typed > prevWeight) {
+      const wInput = document.getElementById(`w-${exId}-${idx}`);
+      const rInput = document.getElementById(`r-${exId}-${idx}`);
+      if (!badge || !wInput || !rInput) return;
+
+      const typedW = parseFloat(wInput.value);
+      const typedR = parseFloat(rInput.value);
+
+      const isWeightPr = prevWeight !== null && !isNaN(typedW) && typedW > prevWeight;
+      const isRepPr = prevWeight !== null && prevReps !== null && !isNaN(typedW) && !isNaN(typedR) && typedW >= prevWeight && typedR > prevReps;
+
+      if (isWeightPr || isRepPr) {
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
