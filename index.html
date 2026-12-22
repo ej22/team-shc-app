@@ -1083,9 +1083,6 @@
                       <div class="col-span-4">
                         <input id="r-${ex.id}-${idx}" type="number" value="${ex.defaultReps}" oninput="checkPrBadge('${ex.id}', ${idx}, ${isNaN(prevWeightNum) ? 'null' : prevWeightNum}, ${isNaN(prevRepsNum) ? 'null' : prevRepsNum})" aria-label="Reps for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
                       </div>
-                      <div class="col-span-4">
-                        <input id="r-${ex.id}-${idx}" type="number" value="${ex.defaultReps}" aria-label="Reps for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
-                      </div>
                       <div class="col-span-2 flex justify-end">
                         <button type="button" onclick="toggleSetDone('${ex.id}', ${idx})" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all ${isDone ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/40' : 'bg-slate-800 text-slate-500 hover:text-slate-300'}">
                           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
