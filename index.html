@@ -3,32 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#020617" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="TEAM SHC" />
-  <meta name="theme-color" content="#0b1120" />
-  <title>TEAM SHC — Coaching App</title>
-  <!-- Inline PWA Manifest so Chrome on Android offers "Install App" -->
-  <link rel="manifest" id="pwa-manifest" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>TEAM SHC — Client App</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
           colors: {
-            slate: {
-              850: '#151c2c',
-              900: '#0f172a',
-              950: '#080d1a',
-            },
-            emerald: {
-              450: '#10b981',
+            brand: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669'
             }
           }
         }
@@ -36,1097 +25,826 @@
     };
   </script>
   <style>
-    /* Custom scrollbar hiding for clean mobile app feel */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    html, body {
+      background-color: #020617;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* Smooth tab transition */
-    .tab-panel {
-      animation: fadeSlideUp 0.22s ease-out forwards;
-    }
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    /* Custom range slider styling */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      background: #1e293b;
-      height: 8px;
-      border-radius: 9999px;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      margin-top: -6px;
-      background-color: #10b981;
-      height: 20px;
-      width: 20px;
-      border-radius: 9999px;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
-    }
-    /* Toast animation */
-    @keyframes toastIn {
-      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
-      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    }
-    .toast-enter {
-      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex items-center justify-center sm:p-6">
-
-  <!-- Desktop Background Subtle Glow -->
-  <div class="hidden sm:block fixed inset-0 pointer-events-none overflow-hidden">
-    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full bg-emerald-500/10 blur-[120px]"></div>
-    <div class="absolute bottom-0 right-1/4 w-[420px] h-[320px] rounded-full bg-sky-500/10 blur-[120px]"></div>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-28">
+  <!-- Loading Overlay -->
+  <div id="app-loader" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+    <div class="w-10 h-10 rounded-full border-4 border-emerald-500/30 border-t-emerald-500 animate-spin"></div>
+    <p id="loader-text" class="text-xs font-semibold text-slate-300 tracking-wide">Syncing with TEAM SHC...</p>
   </div>
 
-  <!-- Phone Mockup Frame (Full width on mobile, centered phone shell on desktop) -->
-  <div class="relative w-full sm:w-[400px] h-[100dvh] sm:h-[830px] bg-[#0b1120] sm:rounded-[44px] sm:border-[10px] sm:border-slate-800/90 sm:shadow-[0_30px_90px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden">
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-100 shadow-2xl max-w-[90vw] text-center"></div>
 
-    <!-- Phone Notch / Dynamic Island (Desktop Preview Only) -->
-    <div class="hidden sm:flex items-center justify-between px-7 pt-3 pb-2 bg-[#0b1120] z-30 shrink-0">
-      <span class="text-xs font-semibold text-slate-300 tracking-wide">9:41</span>
-      <div class="w-24 h-6 bg-black rounded-full border border-slate-800/70"></div>
-      <div class="flex items-center gap-1.5 text-slate-300">
-        <!-- Signal -->
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h3v-4H2v4zm5 0h3v-8H7v8zm5 0h3v-12h-3v12zm5 0h3V4h-3v16z"/></svg>
-        <!-- Battery -->
-        <div class="w-5 h-2.5 border border-slate-400 rounded-[3px] p-[1px] flex items-center">
-          <div class="w-full h-full bg-emerald-400 rounded-[1px]"></div>
-        </div>
-      </div>
-    </div>
+  <!-- Main Container -->
+  <main class="max-w-md mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Top Brand Bar -->
-    <header id="app-header" class="px-5 pt-4 sm:pt-2 pb-3 bg-[#0b1120]/95 backdrop-blur-md border-b border-slate-800/60 flex items-center justify-between z-20 shrink-0">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-          <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6.5 6.5h11M6.5 17.5h11M4 12h16M7 6.5v11M17 6.5v11"/>
-          </svg>
-        </div>
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="space-y-4">
+      <!-- Header Greeting -->
+      <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="text-[11px] font-bold tracking-[0.18em] text-emerald-400 uppercase leading-none">TEAM SHC</p>
-          <p class="text-[11px] text-slate-400 leading-tight mt-0.5" id="header-subtitle">Client Portal</p>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">TEAM SHC</p>
+          <h1 id="client-greeting" class="text-2xl font-extrabold tracking-tight text-white">Welcome back</h1>
+          <div class="flex flex-wrap items-center gap-2 mt-1.5">
+            <span id="client-goal-pill" class="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-300">Goal: Fat Loss</span>
+            <span id="streak-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">🔥 0-day streak</span>
+          </div>
         </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-semibold text-emerald-400">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="sync-badge-text">Sheet Live</span>
-        </span>
-        <button type="button" onclick="openApiSettings()" aria-label="Sheet API Settings" class="p-1.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <!-- Initials Badge (Double-tap shortcut to API Settings) -->
+        <button id="client-initials" type="button" ondblclick="openApiSettings()" title="Double-tap for Sheet Settings" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-slate-950 font-black text-sm flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0 select-none active:scale-95 transition">
+          SH
         </button>
       </div>
-    </header>
 
-    <!-- Scrollable App Viewport -->
-    <main id="app-viewport" class="flex-1 overflow-y-auto no-scrollbar px-5 pt-5 pb-24 space-y-5">
+      <!-- Coach Feedback Banner -->
+      <div id="coach-feedback-banner" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-3.5">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Latest Coach Feedback</span>
+          <span id="coach-feedback-date" class="text-[10px] text-slate-400"></span>
+        </div>
+        <p id="coach-feedback-text" class="text-xs text-slate-200 leading-relaxed"></p>
+      </div>
 
-      <!-- ============================================================ -->
-      <!-- TAB 1: DASHBOARD (OVERVIEW)                                  -->
-      <!-- ============================================================ -->
-      <section id="tab-dashboard" class="tab-panel space-y-5">
+      <!-- Quick Start Workout Card -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Today's Focus</p>
+          <h2 id="dash-today-session" class="text-sm font-extrabold text-white mt-0.5">Lower Body &amp; Core</h2>
+          <p id="dash-adherence-text" class="text-[11px] text-slate-400 mt-0.5">Weekly: 0/4 sessions</p>
+        </div>
+        <button type="button" onclick="openTodaySession()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition shrink-0">
+          Start Workout
+        </button>
+      </div>
 
-        <!-- Header Greeting -->
-        <div class="flex items-start justify-between gap-3">
+      <!-- Daily Macros (TD / RD Toggle) -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+        <div class="flex items-center justify-between">
           <div>
-            <p id="greeting-date" class="text-xs font-medium text-slate-400">Today</p>
-            <h1 id="client-name" class="text-2xl font-extrabold tracking-tight text-white mt-0.5">Loading...</h1>
-            <div class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700/70">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span id="goal-summary-pill" class="text-[11px] font-semibold text-slate-200">Syncing profile...</span>
-            </div>
-            <div id="streak-badge" class="hidden inline-flex items-center gap-1 mt-2 ml-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-300">
-              <span id="streak-badge-text">0-day streak</span>
-            </div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Daily Nutrition Targets</h3>
+            <p class="text-[10px] text-slate-500">Switch between Training &amp; Rest Day</p>
           </div>
-          <button type="button" id="client-initials" ondblclick="openApiSettings()" title="Double-tap for settings" class="w-11 h-11 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-sm font-extrabold text-emerald-400 shrink-0 shadow-lg hover:border-emerald-500/50 transition">
-            --
-          </button>
-        </div>
-
-        <!-- Quick Stats Strip -->
-        <div class="grid grid-cols-4 gap-2">
-          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-2.5 text-center">
-            <p class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">Start BW</p>
-            <p id="stat-starting-bw" class="text-xs font-extrabold text-white mt-0.5">-- <span class="text-[9px] font-medium text-slate-400">kg</span></p>
-          </div>
-          <div class="rounded-2xl bg-slate-900/90 border border-emerald-500/30 p-2.5 text-center">
-            <p class="text-[9px] font-semibold text-emerald-400 uppercase tracking-wider">Curr Avg</p>
-            <p id="stat-current-avg" class="text-xs font-extrabold text-white mt-0.5">-- <span class="text-[9px] font-medium text-slate-400">kg</span></p>
-          </div>
-          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-2.5 text-center">
-            <p class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">Workouts</p>
-            <p id="stat-workouts" class="text-xs font-extrabold text-emerald-400 mt-0.5">--</p>
-          </div>
-          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-2.5 text-center">
-            <p class="text-[9px] font-semibold text-amber-400 uppercase tracking-wider">Cardio</p>
-            <p id="stat-cardio" class="text-xs font-extrabold text-amber-400 mt-0.5">--</p>
+          <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button id="btn-mode-td" type="button" onclick="setDayMode('TD')" class="px-3 py-1 rounded-lg text-[10px] font-extrabold transition bg-emerald-500 text-slate-950">TD</button>
+            <button id="btn-mode-rd" type="button" onclick="setDayMode('RD')" class="px-3 py-1 rounded-lg text-[10px] font-extrabold transition text-slate-400">RD</button>
           </div>
         </div>
-
-        <!-- Daily Targets Card (with TD / RD Toggle) -->
-        <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 shadow-xl shadow-black/20">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-sm font-bold text-white">Daily Targets</h2>
-              <p class="text-[11px] text-slate-400 mt-0.5" id="target-day-label">Training Day (TD) Fuel</p>
-            </div>
-            <!-- TD / RD Toggle Pill -->
-            <div class="flex items-center bg-slate-950 p-1 rounded-full border border-slate-800">
-              <button id="btn-td" onclick="setDayMode('TD')" class="px-3.5 py-1 rounded-full text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm">
-                TD
-              </button>
-              <button id="btn-rd" onclick="setDayMode('RD')" class="px-3.5 py-1 rounded-full text-xs font-bold transition-all text-slate-400 hover:text-white">
-                RD
-              </button>
-            </div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="rounded-xl bg-slate-950 border border-slate-800/80 py-2.5 px-1">
+            <p class="text-[10px] font-semibold text-slate-400">Calories</p>
+            <p id="target-cals" class="text-sm font-black text-white mt-0.5">1936</p>
           </div>
-
-          <!-- Calories Highlight -->
-          <div class="flex items-end justify-between mb-2">
-            <div>
-              <span class="text-3xl font-extrabold tracking-tight text-white" id="target-calories">--</span>
-              <span class="text-xs font-semibold text-slate-400 ml-1">kcal</span>
-            </div>
-            <span class="text-[11px] font-semibold text-emerald-400" id="calories-pct">Daily Target</span>
+          <div class="rounded-xl bg-slate-950 border border-slate-800/80 py-2.5 px-1">
+            <p class="text-[10px] font-semibold text-emerald-400">Protein</p>
+            <p id="target-protein" class="text-sm font-black text-white mt-0.5">194g</p>
           </div>
-          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-5">
-            <div id="calories-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full transition-all duration-500" style="width: 100%;"></div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800/80 py-2.5 px-1">
+            <p class="text-[10px] font-semibold text-sky-400">Carbs</p>
+            <p id="target-carbs" class="text-sm font-black text-white mt-0.5">145g</p>
           </div>
-
-          <!-- Macro & Hydration Grid -->
-          <div class="grid grid-cols-2 gap-3">
-            <!-- Protein -->
-            <div class="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80">
-              <div class="flex justify-between items-center text-[11px] mb-1.5">
-                <span class="text-slate-400 font-medium">Protein</span>
-                <span class="text-white font-bold" id="target-protein">--g</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-sky-400 rounded-full" style="width: 100%;"></div>
-              </div>
-            </div>
-            <!-- Carbs -->
-            <div class="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80">
-              <div class="flex justify-between items-center text-[11px] mb-1.5">
-                <span class="text-slate-400 font-medium">Carbs</span>
-                <span class="text-white font-bold" id="target-carbs">--g</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-emerald-400 rounded-full" style="width: 100%;"></div>
-              </div>
-            </div>
-            <!-- Fat -->
-            <div class="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80">
-              <div class="flex justify-between items-center text-[11px] mb-1.5">
-                <span class="text-slate-400 font-medium">Fat</span>
-                <span class="text-white font-bold" id="target-fat">--g</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-amber-400 rounded-full" style="width: 100%;"></div>
-              </div>
-            </div>
-            <!-- Hydration -->
-            <div class="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80">
-              <div class="flex justify-between items-center text-[11px] mb-1.5">
-                <span class="text-slate-400 font-medium">Hydration</span>
-                <span class="text-white font-bold" id="target-hydration">--L</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-cyan-400 rounded-full" style="width: 100%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Daily Step Target Bar -->
-          <div class="mt-3 p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span class="text-[11px] text-slate-400 font-medium">Daily Step Target</span>
-            </div>
-            <span class="text-xs font-extrabold text-white" id="target-steps">-- steps</span>
+          <div class="rounded-xl bg-slate-950 border border-slate-800/80 py-2.5 px-1">
+            <p class="text-[10px] font-semibold text-amber-400">Fat</p>
+            <p id="target-fat" class="text-sm font-black text-white mt-0.5">65g</p>
           </div>
         </div>
-
-        <!-- Quick Start Today's Session Card -->
-        <div class="rounded-3xl bg-gradient-to-br from-emerald-500/20 via-slate-900 to-slate-900 border border-emerald-500/30 p-5 relative overflow-hidden">
-          <div class="absolute -right-6 -top-6 w-28 h-28 bg-emerald-500/15 rounded-full blur-2xl"></div>
-          <div class="relative z-10">
-            <span id="today-session-badge" class="inline-block px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider mb-2">
-              Today's Session
-            </span>
-            <h3 id="today-session-title" class="text-lg font-extrabold text-white">Rest Day</h3>
-            <p id="today-session-meta" class="text-xs text-slate-300 mt-1 flex items-center gap-2">
-              <span>Recovery &amp; Steps</span>
-            </p>
-            <button id="today-session-btn" onclick="openTodaySession()" class="mt-4 w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/20">
-              <span id="today-session-btn-text">View Workouts</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Weekly Split Preview (Dynamically built from Programs tab) -->
-        <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-bold text-white">Weekly Split</h2>
-            <span class="text-[11px] text-slate-400 font-medium">From Programs</span>
-          </div>
-          <div id="weekly-split-grid" class="grid grid-cols-7 gap-1.5 text-center"></div>
-          <div class="flex items-center justify-center gap-4 mt-3 pt-2 border-t border-slate-800/70 text-[10px] text-slate-400">
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Training</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Cardio</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-600"></span>Rest</span>
-          </div>
-        </div>
-
-        <!-- Progress Charts Card -->
-        <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm font-bold text-white">Progress Charts</h2>
-              <p class="text-[11px] text-slate-400">Last 30 days from Daily_Logs</p>
-            </div>
-            <div class="flex items-center bg-slate-950 p-1 rounded-full border border-slate-800">
-              <button type="button" id="btn-chart-bw" onclick="setProgressChart('bw')" class="px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950">Weight</button>
-              <button type="button" id="btn-chart-steps" onclick="setProgressChart('steps')" class="px-3 py-1 rounded-full text-[10px] font-bold text-slate-400">Steps</button>
-            </div>
-          </div>
-          <div id="progress-chart-container" class="w-full h-36 bg-slate-950/60 border border-slate-800/80 rounded-2xl flex items-center justify-center p-2">
-            <p class="text-xs text-slate-500">Log a few days to see your trend chart.</p>
-          </div>
-        </div>
-
-        <!-- Supplements Card -->
-        <div id="supplements-card" class="hidden rounded-3xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm font-bold text-white">Daily Supplements</h2>
-              <p class="text-[11px] text-slate-400">Assigned protocol</p>
-            </div>
-            <span id="supplements-count" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-400">0</span>
-          </div>
-          <div id="supplements-list" class="space-y-2"></div>
-        </div>
-
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- TAB 2: WORKOUT (SESSION LOGGING & LOGBOOK HISTORY)           -->
-      <!-- ============================================================ -->
-      <section id="tab-workout" class="tab-panel hidden space-y-4">
-
-        <!-- Segmented Toggle: Today's Workout | Logbook History -->
-        <div class="flex items-center bg-slate-900 p-1 rounded-2xl border border-slate-800">
-          <button type="button" id="btn-workout-today" onclick="setWorkoutMode('today')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm">
-            Today's Workout
-          </button>
-          <button type="button" id="btn-workout-history" onclick="setWorkoutMode('history')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white">
-            Logbook History
-          </button>
-        </div>
-
-        <!-- TODAY'S WORKOUT VIEW -->
-        <div id="workout-today-view" class="space-y-4">
-          <!-- Header & Day Selector Tabs -->
-          <div class="space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h1 class="text-xl font-extrabold tracking-tight text-white">Workouts</h1>
-                <p id="workout-day-subtitle" class="text-xs text-slate-400 mt-0.5">Select a session to begin</p>
-              </div>
-              <!-- Rest Timer Pill -->
-              <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-slate-900 border border-slate-800 shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span id="rest-timer-display" class="text-xs font-extrabold text-white tabular-nums">01:30</span>
-                <button type="button" onclick="stopRestTimer()" class="ml-1 text-[10px] font-bold text-slate-400 hover:text-white">✕</button>
-              </div>
-            </div>
-
-            <!-- Quick Rest Timer Presets -->
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Rest:</span>
-              <button type="button" onclick="startRestTimer(60)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400 transition">60s</button>
-              <button type="button" onclick="startRestTimer(90)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400 transition">90s</button>
-              <button type="button" onclick="startRestTimer(120)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400 transition">120s</button>
-              <button type="button" onclick="startRestTimer(180)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400 transition">3m</button>
-            </div>
-
-            <!-- Horizontal Day Tabs -->
-            <div id="workout-day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-          </div>
-
-          <!-- Session Progress Bar -->
-          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-semibold text-slate-400">Session Progress</span>
-              <span id="sets-completed-text" class="font-extrabold text-emerald-400">0 / 0</span>
-            </div>
-            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div id="workout-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <!-- Interactive Exercise List -->
-          <div id="exercise-list" class="space-y-3"></div>
-
-          <!-- Finish & Sync Button -->
-          <button type="button" onclick="finishAndSyncWorkout()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-            <span>Finish &amp; Sync to Sheet</span>
-          </button>
-        </div>
-
-        <!-- LOGBOOK HISTORY VIEW -->
-        <div id="workout-history-view" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">Logbook History</h2>
-            <span class="text-[10px] font-semibold text-slate-400">Recent Sessions</span>
-          </div>
-          <div id="workout-history-list" class="space-y-3">
-            <p class="text-xs text-slate-500 text-center py-6">No logged workouts found yet.</p>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- TAB 3: CHECK-IN (DAILY LOG | WEEKLY CHECK-IN)                -->
-      <!-- ============================================================ -->
-      <section id="tab-checkin" class="tab-panel hidden space-y-4">
-
-        <!-- Segmented Toggle: Daily Log | Weekly Check-In -->
-        <div class="flex items-center bg-slate-900 p-1 rounded-2xl border border-slate-800">
-          <button type="button" id="btn-checkin-daily" onclick="setCheckInMode('daily')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm">
-            Daily Log
-          </button>
-          <button type="button" id="btn-checkin-weekly" onclick="setCheckInMode('weekly')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center justify-center gap-1.5">
-            <span>Weekly Check-In</span>
-          </button>
-        </div>
-
-        <!-- DAILY LOG VIEW -->
-        <form id="checkin-daily-view" onsubmit="submitCheckIn(event)" class="space-y-4">
-          <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-4">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="input-weight" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Bodyweight (kg)</label>
-                <input id="input-weight" type="number" step="0.1" placeholder="e.g. 86.4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label for="input-steps" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Daily Steps</label>
-                <input id="input-steps" type="number" step="1" placeholder="e.g. 10000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-            </div>
-
-            <!-- Hydration Slider -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="input-hydration" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hydration</label>
-                <div class="flex items-center gap-2">
-                  <span id="daily-hydration-target-label" class="text-[10px] text-slate-400">Daily target: --L</span>
-                  <span id="hydration-value" class="text-xs font-extrabold text-cyan-400">0.0L</span>
-                </div>
-              </div>
-              <input id="input-hydration" type="range" min="0" max="5" step="0.1" value="0" oninput="document.getElementById('hydration-value').textContent = parseFloat(this.value).toFixed(1) + 'L'" class="w-full" />
-              <div class="relative h-4 mt-1 text-[9px] font-semibold text-slate-500">
-                <span class="absolute left-0">0L</span>
-                <span class="absolute left-1/2 -translate-x-1/2">2.5L</span>
-                <span id="hydration-target-marker" class="absolute -translate-x-1/2 text-cyan-400" style="left: 80%;">4.0L</span>
-                <span class="absolute right-0">5L</span>
-              </div>
-            </div>
-
-            <!-- Sleep Rating -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sleep Quality</span>
-                <span id="sleep-label" class="text-[11px] font-semibold text-emerald-400">4 / 5 — Good</span>
-              </div>
-              <div class="grid grid-cols-5 gap-2">
-                <button type="button" onclick="setRating('sleep', 1)" class="rating-btn-sleep py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400 transition">1</button>
-                <button type="button" onclick="setRating('sleep', 2)" class="rating-btn-sleep py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400 transition">2</button>
-                <button type="button" onclick="setRating('sleep', 3)" class="rating-btn-sleep py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400 transition">3</button>
-                <button type="button" onclick="setRating('sleep', 4)" class="rating-btn-sleep py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500 text-xs font-bold text-emerald-400 transition">4</button>
-                <button type="button" onclick="setRating('sleep', 5)" class="rating-btn-sleep py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400 transition">5</button>
-              </div>
-            </div>
-
-            <!-- Stress Rating -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Stress Level</span>
-                <span id="stress-label" class="text-[11px] font-semibold text-amber-400">2 / 5 — Low</span>
-              </div>
-              <div class="grid grid-cols-5 gap-2">
-                <button type="button" onclick="setRating('stress', 1)" class="rating-btn-stress py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400 transition">1</button>
-                <button type="button" onclick="setRating('stress', 2)" class="rating-btn-stress py-2.5 rounded-xl bg-amber-500/20 border border-amber-500 text-xs font-bold text-amber-400 transition">2</button>
-                <button type="button" onclick="setRating('stress', 3)" class="rating-btn-stress py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400 transition">3</button>
-                <button type="button" onclick="setRating('stress', 4)" class="rating-btn-stress py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400 transition">4</button>
-                <button type="button" onclick="setRating('stress', 5)" class="rating-btn-stress py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400 transition">5</button>
-              </div>
-            </div>
-
-            <!-- Daily Notes -->
-            <div>
-              <label for="input-daily-notes" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Notes</label>
-              <textarea id="input-daily-notes" rows="2" placeholder="Energy, hunger, digestion, wins..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
-            </div>
-          </div>
-
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">
-            Save Daily Log
-          </button>
-        </form>
-
-        <!-- WEEKLY CHECK-IN VIEW -->
-        <form id="checkin-weekly-view" onsubmit="submitWeeklyCheckIn(event)" class="hidden space-y-4">
-          <!-- Auto-Filled Summary -->
-          <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">Auto-Filled Weekly Summary</h3>
-            <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-                <p class="text-[9px] text-slate-400 uppercase font-semibold">7-Day Avg BW</p>
-                <p id="weekly-avg-bw" class="text-xs font-extrabold text-white mt-0.5">--</p>
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-                <p class="text-[9px] text-slate-400 uppercase font-semibold">Step Avg</p>
-                <p id="weekly-step-avg" class="text-xs font-extrabold text-white mt-0.5">--</p>
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-                <p class="text-[9px] text-slate-400 uppercase font-semibold">Adherence</p>
-                <p id="weekly-adherence" class="text-xs font-extrabold text-emerald-400 mt-0.5">--</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Coach Feedback Card -->
-          <div class="rounded-3xl bg-emerald-500/10 border border-emerald-500/30 p-4 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Coach Feedback</span>
-              <span id="weekly-feedback-date" class="text-[10px] text-slate-400">—</span>
-            </div>
-            <p id="weekly-feedback-text" class="text-xs text-slate-200 leading-relaxed">No coach feedback posted yet.</p>
-          </div>
-
-          <!-- Measurements -->
-          <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Measurements (cm)</h3>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[10px] font-bold text-slate-400 mb-1">Waist</label>
-                <input id="weekly-waist" type="number" step="0.5" placeholder="cm" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-400 mb-1">Hips</label>
-                <input id="weekly-hips" type="number" step="0.5" placeholder="cm" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-400 mb-1">Thighs</label>
-                <input id="weekly-thighs" type="number" step="0.5" placeholder="cm" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-400 mb-1">Arms</label>
-                <input id="weekly-arms" type="number" step="0.5" placeholder="cm" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Biofeedback Sliders -->
-          <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Biofeedback (1–5)</h3>
-            <div>
-              <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400">Energy</span><span id="weekly-energy-val" class="font-bold text-emerald-400">3</span></div>
-              <input id="weekly-energy" type="range" min="1" max="5" step="1" value="3" oninput="document.getElementById('weekly-energy-val').textContent=this.value" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400">Digestion</span><span id="weekly-digestion-val" class="font-bold text-emerald-400">3</span></div>
-              <input id="weekly-digestion" type="range" min="1" max="5" step="1" value="3" oninput="document.getElementById('weekly-digestion-val').textContent=this.value" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400">Stress</span><span id="weekly-stress-val" class="font-bold text-amber-400">3</span></div>
-              <input id="weekly-stress" type="range" min="1" max="5" step="1" value="3" oninput="document.getElementById('weekly-stress-val').textContent=this.value" class="w-full" />
-            </div>
-          </div>
-
-          <!-- Menstrual Cycle (Shown only when client Sex = Female in Timeline) -->
-          <div id="weekly-cycle-card" class="hidden rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-400">Menstrual Cycle</h3>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="weekly-cycle-day" class="block text-[10px] font-bold text-slate-400 mb-1">Cycle Day</label>
-                <input id="weekly-cycle-day" type="number" min="1" max="60" placeholder="e.g. 14" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label for="weekly-cycle-status" class="block text-[10px] font-bold text-slate-400 mb-1">Cycle Status</label>
-                <select id="weekly-cycle-status" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
-                  <option value="">Select...</option>
-                  <option value="On Period">On Period</option>
-                  <option value="Luteal / PMS">Luteal / PMS</option>
-                  <option value="Follicular">Follicular</option>
-                  <option value="Ovulation">Ovulation</option>
-                  <option value="N/A">N/A</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label for="weekly-cycle-notes" class="block text-[10px] font-bold text-slate-400 mb-1">Cycle Notes</label>
-              <textarea id="weekly-cycle-notes" rows="2" placeholder="Cramps, bloating, cravings, mood, energy..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
-            </div>
-          </div>
-
-          <!-- Progress Photos -->
-          <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Progress Photos (Drive Upload)</h3>
-              <a id="latest-photos-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[10px] font-bold text-emerald-400 hover:underline">Last Folder →</a>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <label class="relative aspect-[3/4] rounded-2xl bg-slate-950 border border-dashed border-slate-700 flex flex-col items-center justify-center cursor-pointer overflow-hidden">
-                <img id="photo-preview-front" class="hidden w-full h-full object-cover" alt="Front photo" />
-                <span id="photo-placeholder-front" class="text-[10px] font-bold text-slate-400">Front</span>
-                <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(this, 'photo-preview-front', 'photo-placeholder-front')" />
-              </label>
-              <label class="relative aspect-[3/4] rounded-2xl bg-slate-950 border border-dashed border-slate-700 flex flex-col items-center justify-center cursor-pointer overflow-hidden">
-                <img id="photo-preview-side" class="hidden w-full h-full object-cover" alt="Side photo" />
-                <span id="photo-placeholder-side" class="text-[10px] font-bold text-slate-400">Side</span>
-                <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(this, 'photo-preview-side', 'photo-placeholder-side')" />
-              </label>
-              <label class="relative aspect-[3/4] rounded-2xl bg-slate-950 border border-dashed border-slate-700 flex flex-col items-center justify-center cursor-pointer overflow-hidden">
-                <img id="photo-preview-back" class="hidden w-full h-full object-cover" alt="Back photo" />
-                <span id="photo-placeholder-back" class="text-[10px] font-bold text-slate-400">Back</span>
-                <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(this, 'photo-preview-back', 'photo-placeholder-back')" />
-              </label>
-            </div>
-          </div>
-
-          <!-- Wins & Struggles -->
-          <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4">
-            <label for="weekly-wins" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Wins, Struggles &amp; Questions</label>
-            <textarea id="weekly-wins" rows="3" placeholder="How did this week go?" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
-          </div>
-
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">
-            Submit Weekly Check-In
-          </button>
-        </form>
-
-      </section>
-
-    </main>
-
-    <!-- Bottom Tab Navigation (Fixed on mobile so it is always visible) -->
-    <nav class="fixed sm:relative bottom-0 left-0 right-0 bg-[#0f172a]/95 backdrop-blur-lg border-t border-slate-800/80 px-6 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-6 flex items-center justify-around z-40 shrink-0">
-      <!-- Dashboard -->
-      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 text-emerald-400 transition-colors">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-        </svg>
-        <span class="text-[10px] font-bold">Dashboard</span>
-      </button>
-
-      <!-- Workout -->
-      <button onclick="switchTab('workout')" id="nav-workout" class="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300 transition-colors">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6.5 6.5h11M6.5 17.5h11M4 12h16M7 6.5v11M17 6.5v11"/>
-        </svg>
-        <span class="text-[10px] font-bold">Workout</span>
-      </button>
-
-      <!-- Check-In -->
-      <button onclick="switchTab('checkin')" id="nav-checkin" class="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300 transition-colors">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 11l3 3L22 4"/>
-          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-        </svg>
-        <span class="text-[10px] font-bold">Check-In</span>
-      </button>
-    </nav>
-
-    <!-- Toast Notification Overlay -->
-    <div id="toast" class="hidden absolute bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-800 border border-emerald-500/40 text-white text-xs font-semibold shadow-2xl flex items-center gap-2 whitespace-nowrap">
-      <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-      </span>
-      <span id="toast-message">Saved!</span>
-    </div>
-
-    <!-- Sheet API Connection Modal -->
-    <div id="api-modal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5">
-      <div class="w-full rounded-3xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl">
-        <div>
-          <h3 class="text-base font-extrabold text-white">Connect Google Sheet</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Paste your Apps Script Web App URL to sync live data on this device.</p>
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Web App URL</label>
-          <input id="api-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Client ID</label>
-          <input id="client-id-input" type="text" value="SHC_01" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeApiSettings()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
-          <button type="button" onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-xs font-extrabold text-slate-950">Save & Sync</button>
+        <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+          <span>Hydration: <strong id="target-hydration" class="text-slate-200">4.0 L</strong></span>
+          <span>Steps: <strong id="target-steps" class="text-slate-200">10,000</strong></span>
         </div>
       </div>
-    </div>
 
+      <!-- Weekly Split Summary -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Weekly Split</h3>
+        <div id="weekly-split-list" class="space-y-1.5 text-xs text-slate-300"></div>
+      </div>
+
+      <!-- Daily Supplements Card -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Daily Supplements</h3>
+          <span id="supplements-count" class="text-[10px] font-bold text-slate-500"></span>
+        </div>
+        <div id="supplements-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Progress Charts -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Progress Trend</h3>
+            <p id="chart-subtitle" class="text-[10px] text-slate-500">Last 30 logged days</p>
+          </div>
+          <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button id="chart-btn-bw" type="button" onclick="setChartMetric('bw')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500 text-slate-950 transition">Weight</button>
+            <button id="chart-btn-steps" type="button" onclick="setChartMetric('steps')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-400 transition">Steps</button>
+          </div>
+        </div>
+        <div id="progress-chart-container" class="h-32 w-full rounded-xl bg-slate-950 border border-slate-800/80 flex items-center justify-center p-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WORKOUT ==================== -->
+    <section id="tab-workout" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-extrabold text-white">Workouts</h1>
+          <p id="workout-session-subtitle" class="text-xs text-slate-400">Select a day to log your session</p>
+        </div>
+        <span id="workout-progress-label" class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-[10px] font-bold text-emerald-400">0/0 sets</span>
+      </div>
+
+      <!-- Segmented Toggle: Today's Workout | Logbook History -->
+      <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-2xl border border-slate-800">
+        <button id="btn-workout-today" type="button" onclick="setWorkoutMode('today')" class="py-2 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-slate-950">Today's Workout</button>
+        <button id="btn-workout-history" type="button" onclick="setWorkoutMode('history')" class="py-2 rounded-xl text-xs font-extrabold transition text-slate-400">Logbook History</button>
+      </div>
+
+      <!-- TODAY'S WORKOUT PANEL -->
+      <div id="workout-today-panel" class="space-y-4">
+        <!-- Day Selector Tabs -->
+        <div id="workout-day-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Rest Timer Bar -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rest Timer</p>
+            <p id="rest-timer-display" class="text-lg font-black tabular-nums text-emerald-400">01:30</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="startRestTimer(60)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">60s</button>
+            <button type="button" onclick="startRestTimer(90)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">90s</button>
+            <button type="button" onclick="startRestTimer(120)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">120s</button>
+            <button type="button" onclick="stopRestTimer()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-[10px] font-bold text-rose-300">Stop</button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+          <div id="workout-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Exercise List -->
+        <div id="exercise-list" class="space-y-3"></div>
+
+        <!-- Finish & Sync Button -->
+        <button type="button" onclick="syncWorkoutToSheet()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-[0.99]">
+          Finish &amp; Sync to Sheet
+        </button>
+      </div>
+
+      <!-- LOGBOOK HISTORY PANEL -->
+      <div id="workout-history-panel" class="hidden space-y-3">
+        <div id="workout-history-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CHECK-IN ==================== -->
+    <section id="tab-checkin" class="hidden space-y-4">
+      <div>
+        <h1 class="text-xl font-extrabold text-white">Check-In</h1>
+        <p class="text-xs text-slate-400">Log your daily metrics or submit your weekly review</p>
+      </div>
+
+      <!-- Segmented Toggle: Daily Log | Weekly Check-In -->
+      <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-2xl border border-slate-800">
+        <button id="btn-checkin-daily" type="button" onclick="setCheckinMode('daily')" class="py-2 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-slate-950">Daily Log</button>
+        <button id="btn-checkin-weekly" type="button" onclick="setCheckinMode('weekly')" class="py-2 rounded-xl text-xs font-extrabold transition text-slate-400">Weekly Check-In</button>
+      </div>
+
+      <!-- DAILY LOG FORM -->
+      <div id="checkin-daily-panel" class="space-y-3">
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Bodyweight (kg)</label>
+              <input id="daily-bw" type="number" step="0.1" placeholder="e.g. 84.5" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Steps</label>
+              <input id="daily-steps" type="number" placeholder="e.g. 10200" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Water (L)</label>
+              <input id="daily-hydration" type="number" step="0.1" placeholder="3.5" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sleep (1-5)</label>
+              <input id="daily-sleep" type="number" min="1" max="5" placeholder="4" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Stress (1-5)</label>
+              <input id="daily-stress" type="number" min="1" max="5" placeholder="2" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Daily Notes</label>
+            <textarea id="daily-notes" rows="2" placeholder="Energy, hunger, soreness..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+          </div>
+          <button type="button" onclick="submitDailyLog()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+            Save Daily Log
+          </button>
+        </div>
+      </div>
+
+      <!-- WEEKLY CHECK-IN FORM -->
+      <div id="checkin-weekly-panel" class="hidden space-y-3">
+        <!-- Averages -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Weekly Summary</h3>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Avg BW</label>
+              <input id="weekly-avg-bw" type="number" step="0.1" placeholder="--" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Step Avg</label>
+              <input id="weekly-step-avg" type="number" placeholder="--" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Adherence</label>
+              <input id="weekly-adherence" type="text" placeholder="4/4" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Measurements -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Measurements (cm)</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Waist</label>
+              <input id="weekly-waist" type="number" step="0.1" placeholder="cm" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Hips</label>
+              <input id="weekly-hips" type="number" step="0.1" placeholder="cm" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Thighs</label>
+              <input id="weekly-thighs" type="number" step="0.1" placeholder="cm" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Arms</label>
+              <input id="weekly-arms" type="number" step="0.1" placeholder="cm" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Biofeedback -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Biofeedback (1–5)</h3>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Energy</label>
+              <input id="weekly-energy" type="number" min="1" max="5" placeholder="4" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Digestion</label>
+              <input id="weekly-digestion" type="number" min="1" max="5" placeholder="4" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Stress</label>
+              <input id="weekly-stress" type="number" min="1" max="5" placeholder="2" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 mb-1">Wins &amp; Struggles</label>
+            <textarea id="weekly-wins" rows="3" placeholder="What went well this week? Any hurdles?" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"></textarea>
+          </div>
+        </div>
+
+        <!-- Menstrual Cycle Card (Shown automatically for Female clients) -->
+        <div id="weekly-cycle-card" class="hidden rounded-2xl bg-slate-900/90 border border-rose-500/30 p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Menstrual Cycle</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Cycle Day</label>
+              <input id="weekly-cycle-day" type="number" min="1" max="45" placeholder="e.g. 14" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Cycle Status</label>
+              <select id="weekly-cycle-status" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white">
+                <option value="">Select...</option>
+                <option value="On Period">On Period</option>
+                <option value="Luteal / PMS">Luteal / PMS</option>
+                <option value="Follicular">Follicular</option>
+                <option value="Ovulation">Ovulation</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 mb-1">Cycle Notes</label>
+            <textarea id="weekly-cycle-notes" rows="2" placeholder="Cramps, bloating, cravings, energy..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"></textarea>
+          </div>
+        </div>
+
+        <!-- Progress Photos -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Progress Photos</h3>
+            <a id="last-photos-link" href="#" target="_blank" rel="noopener" class="hidden text-[10px] font-bold text-emerald-400 hover:underline">Last Folder →</a>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer rounded-xl bg-slate-950 border border-dashed border-slate-700 p-3 text-center hover:border-emerald-500 transition">
+              <span class="block text-[10px] font-bold text-slate-300">Front</span>
+              <span id="photo-status-front" class="block text-[9px] text-slate-500 mt-0.5">Tap to add</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected('front', this)" />
+            </label>
+            <label class="cursor-pointer rounded-xl bg-slate-950 border border-dashed border-slate-700 p-3 text-center hover:border-emerald-500 transition">
+              <span class="block text-[10px] font-bold text-slate-300">Side</span>
+              <span id="photo-status-side" class="block text-[9px] text-slate-500 mt-0.5">Tap to add</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected('side', this)" />
+            </label>
+            <label class="cursor-pointer rounded-xl bg-slate-950 border border-dashed border-slate-700 p-3 text-center hover:border-emerald-500 transition">
+              <span class="block text-[10px] font-bold text-slate-300">Back</span>
+              <span id="photo-status-back" class="block text-[9px] text-slate-500 mt-0.5">Tap to add</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected('back', this)" />
+            </label>
+          </div>
+        </div>
+
+        <button type="button" onclick="submitWeeklyCheckin()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">
+          Submit Weekly Check-In
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/80 z-40">
+    <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+      <button id="nav-dashboard" type="button" onclick="switchTab('dashboard')" class="flex flex-col items-center justify-center gap-1 text-emerald-400 font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="text-[10px]">Dashboard</span>
+      </button>
+      <button id="nav-workout" type="button" onclick="switchTab('workout')" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M8 8v8M16 8v8"/></svg>
+        <span class="text-[10px]">Workout</span>
+      </button>
+      <button id="nav-checkin" type="button" onclick="switchTab('checkin')" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="text-[10px]">Check-In</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- API Settings Modal -->
+  <div id="api-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-white">Sheet API Settings</h2>
+        <button type="button" onclick="closeApiSettings()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Google Apps Script Web App URL</label>
+        <input id="api-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white" />
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Client ID</label>
+        <input id="client-id-input" type="text" placeholder="SHC_01" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white uppercase" />
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeApiSettings()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Cancel</button>
+        <button type="button" onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-xs font-extrabold text-slate-950">Save &amp; Sync</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    // ================================================================
-    // DATA MODEL (Directly mapped from coach's TEAM SHC spreadsheet)
-    // ================================================================
-    function switchTab(tab) {
-      ['dashboard', 'workout', 'checkin'].forEach(t => {
-        const panel = document.getElementById(`tab-${t}`);
-        const nav = document.getElementById(`nav-${t}`);
-        if (panel) panel.classList.toggle('hidden', t !== tab);
-        if (nav) {
-          nav.className = t === tab
-            ? 'flex flex-col items-center gap-1 text-emerald-400 transition-colors'
-            : 'flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300 transition-colors';
-        }
-      });
-      const vp = document.getElementById('app-viewport');
-      if (vp) vp.scrollTop = 0;
-    }
-
-    function setDayMode(mode) {
-      const btnTd = document.getElementById('btn-td');
-      const btnRd = document.getElementById('btn-rd');
-      const labelEl = document.getElementById('target-day-label');
-      const isTd = mode === 'TD';
-
-      if (btnTd && btnRd) {
-        btnTd.className = isTd
-          ? 'px-3.5 py-1 rounded-full text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm'
-          : 'px-3.5 py-1 rounded-full text-xs font-bold transition-all text-slate-400 hover:text-white';
-        btnRd.className = !isTd
-          ? 'px-3.5 py-1 rounded-full text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm'
-          : 'px-3.5 py-1 rounded-full text-xs font-bold transition-all text-slate-400 hover:text-white';
-      }
-      if (labelEl) labelEl.textContent = isTd ? 'Training Day (TD) Fuel' : 'Rest Day (RD) Fuel';
-
-      const cals = isTd ? liveClientTargets.tdCals : liveClientTargets.rdCals;
-      const p = isTd ? liveClientTargets.tdP : liveClientTargets.rdP;
-      const f = isTd ? liveClientTargets.tdF : liveClientTargets.rdF;
-      const c = isTd ? liveClientTargets.tdC : liveClientTargets.rdC;
-
-      const calsEl = document.getElementById('target-calories');
-      const pEl = document.getElementById('target-protein');
-      const fEl = document.getElementById('target-fat');
-      const cEl = document.getElementById('target-carbs');
-      if (calsEl) calsEl.textContent = cals > 0 ? cals.toLocaleString() : '--';
-      if (pEl) pEl.textContent = p > 0 ? `${p}g` : '--g';
-      if (fEl) fEl.textContent = f > 0 ? `${f}g` : '--g';
-      if (cEl) cEl.textContent = c > 0 ? `${c}g` : '--g';
-    }
-
-    function getTodayDayName() {
-      const jsDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      return jsDays[new Date().getDay()];
-    }
-
-    let allWorkouts = [];
+    // ==================== STATE ====================
+    let apiUrl = localStorage.getItem('shc_api_url') || '';
+    let clientId = localStorage.getItem('shc_client_id') || 'SHC_01';
+    let liveClientTargets = {
+      TD: { cals: 1936, protein: 194, carbs: 145, fat: 65 },
+      RD: { cals: 1720, protein: 194, carbs: 84, fat: 68 },
+      hydration: 4.0,
+      steps: 10000
+    };
+    let allPrograms = [];
+    let selectedDay = 'Tuesday';
     let exercises = [];
-    let selectedDay = getTodayDayName();
-    let liveWeeklyStats = null;
     let lastExerciseLogs = {};
     let workoutHistory = [];
     let progressSeries = [];
-    let supplementsList = [];
-    let activeChartType = 'bw';
-    const pendingPhotos = { front: '', side: '', back: '' };
+    let currentChartMetric = 'bw';
     let restTimerInterval = null;
-    let restTimerRemaining = 90;
-    const completedSets = {};
+    let restSecondsLeft = 90;
+    let uploadedPhotos = {};
 
-    function renderTodaySessionCard() {
-      const badgeEl = document.getElementById('today-session-badge');
-      const titleEl = document.getElementById('today-session-title');
-      const metaEl = document.getElementById('today-session-meta');
-      const btnTextEl = document.getElementById('today-session-btn-text');
-      if (!titleEl || !metaEl) return;
+    const DEMO_PROGRAMS = [
+      { Day: 'Tuesday', Session_Name: 'Lower Body & Core', Order: 'A1', Category: 'Target Areas', Exercise_Name: 'PNF Couch Stretch', Target_Sets: 3, Target_Reps: '45', Unit: 'sec', Default_Weight: 'BW', Coach_Notes: 'Hold 45s per side' },
+      { Day: 'Tuesday', Session_Name: 'Lower Body & Core', Order: 'B1', Category: 'Posterior', Exercise_Name: 'BB Hip Thrust', Target_Sets: 3, Target_Reps: '10-12', Unit: 'reps', Default_Weight: '100', Coach_Notes: '1s pause at top' },
+      { Day: 'Tuesday', Session_Name: 'Lower Body & Core', Order: 'C', Category: 'Posterior', Exercise_Name: 'BB RDL', Target_Sets: 3, Target_Reps: '8-10', Unit: 'reps', Default_Weight: '90', Coach_Notes: '3s eccentric lowering' },
+      { Day: 'Thursday', Session_Name: 'Upper Body A', Order: 'A1', Category: 'Chest', Exercise_Name: 'Incline DB Press', Target_Sets: 3, Target_Reps: '8-10', Unit: 'reps', Default_Weight: '24', Coach_Notes: '2s pause at bottom' }
+    ];
 
-      const todayName = getTodayDayName();
-      const todayExercises = allWorkouts.filter(w => String(w.day || '').trim().toLowerCase() === todayName.toLowerCase());
-      const isDoneToday = Boolean(liveWeeklyStats && liveWeeklyStats.todayCompleted);
+    const DEMO_SUPPLEMENTS = [
+      { Supplement_Name: 'Creatine Monohydrate', Dosage: '5g', Times_Per_Day: '1x daily', When_To_Take: 'Any time', Product_URL: '', Notes: 'Mix with water' },
+      { Supplement_Name: 'Magnesium Glycinate', Dosage: '400mg', Times_Per_Day: '1x daily', When_To_Take: 'Before bed', Product_URL: '', Notes: 'Supports sleep & recovery' }
+    ];
 
-      if (todayExercises.length > 0) {
-        const sessionName = todayExercises[0].sessionName || `${todayName} Session`;
-        const totalSets = todayExercises.reduce((sum, ex) => sum + (ex.defaultSets || 1), 0);
-        if (badgeEl) {
-          badgeEl.textContent = isDoneToday ? `Completed ✓ • ${todayName}` : `Today • ${todayName}`;
+    // ==================== HELPERS ====================
+    function showToast(msg, duration = 3000) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), duration);
+    }
+
+    function setLoading(isLoading, text = 'Syncing with TEAM SHC...') {
+      const loader = document.getElementById('app-loader');
+      const lt = document.getElementById('loader-text');
+      if (lt) lt.textContent = text;
+      if (loader) loader.classList.toggle('hidden', !isLoading);
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'workout', 'checkin'].forEach(t => {
+        document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (nav) {
+          nav.classList.toggle('text-emerald-400', t === tab);
+          nav.classList.toggle('text-slate-500', t !== tab);
         }
-        titleEl.textContent = sessionName;
-        metaEl.innerHTML = isDoneToday
-          ? `<span class="text-emerald-400 font-semibold">Logged &amp; synced to sheet today!</span>`
-          : `<span>${todayExercises.length} ${todayExercises.length === 1 ? 'exercise' : 'exercises'}</span><span class="w-1 h-1 rounded-full bg-slate-500"></span><span>${totalSets} total ${totalSets === 1 ? 'set' : 'sets'}</span>`;
-        if (btnTextEl) btnTextEl.textContent = isDoneToday ? 'View Logged Workout' : 'Start Workout';
-      } else {
-        if (badgeEl) badgeEl.textContent = `Today • ${todayName}`;
-        titleEl.textContent = 'Rest Day';
-        metaEl.innerHTML = `<span>Recovery &amp; daily steps</span>`;
-        if (btnTextEl) btnTextEl.textContent = 'Browse Program';
+      });
+    }
+
+    function setDayMode(mode) {
+      const t = liveClientTargets[mode] || liveClientTargets.TD;
+      document.getElementById('target-cals').textContent = t.cals;
+      document.getElementById('target-protein').textContent = `${t.protein}g`;
+      document.getElementById('target-carbs').textContent = `${t.carbs}g`;
+      document.getElementById('target-fat').textContent = `${t.fat}g`;
+      document.getElementById('target-hydration').textContent = `${liveClientTargets.hydration} L`;
+      document.getElementById('target-steps').textContent = Number(liveClientTargets.steps || 0).toLocaleString();
+
+      const btnTd = document.getElementById('btn-mode-td');
+      const btnRd = document.getElementById('btn-mode-rd');
+      if (btnTd && btnRd) {
+        btnTd.className = `px-3 py-1 rounded-lg text-[10px] font-extrabold transition ${mode === 'TD' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}`;
+        btnRd.className = `px-3 py-1 rounded-lg text-[10px] font-extrabold transition ${mode === 'RD' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}`;
       }
     }
 
-    function renderSupplements() {
-      const card = document.getElementById('supplements-card');
-      const listEl = document.getElementById('supplements-list');
-      const countEl = document.getElementById('supplements-count');
-      if (!card || !listEl) return;
+    function setWorkoutMode(mode) {
+      const isToday = mode === 'today';
+      document.getElementById('workout-today-panel')?.classList.toggle('hidden', !isToday);
+      document.getElementById('workout-history-panel')?.classList.toggle('hidden', isToday);
+      const b1 = document.getElementById('btn-workout-today');
+      const b2 = document.getElementById('btn-workout-history');
+      if (b1 && b2) {
+        b1.className = `py-2 rounded-xl text-xs font-extrabold transition ${isToday ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}`;
+        b2.className = `py-2 rounded-xl text-xs font-extrabold transition ${!isToday ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}`;
+      }
+      if (!isToday) renderWorkoutHistory();
+    }
 
-      if (!Array.isArray(supplementsList) || supplementsList.length === 0) {
-        card.classList.add('hidden');
+    function setCheckinMode(mode) {
+      const isDaily = mode === 'daily';
+      document.getElementById('checkin-daily-panel')?.classList.toggle('hidden', !isDaily);
+      document.getElementById('checkin-weekly-panel')?.classList.toggle('hidden', isDaily);
+      const b1 = document.getElementById('btn-checkin-daily');
+      const b2 = document.getElementById('btn-checkin-weekly');
+      if (b1 && b2) {
+        b1.className = `py-2 rounded-xl text-xs font-extrabold transition ${isDaily ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}`;
+        b2.className = `py-2 rounded-xl text-xs font-extrabold transition ${!isDaily ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}`;
+      }
+    }
+
+    function openTodaySession() {
+      switchTab('workout');
+      setWorkoutMode('today');
+    }
+
+    // ==================== API SETTINGS ====================
+    function openApiSettings() {
+      document.getElementById('api-url-input').value = apiUrl;
+      document.getElementById('client-id-input').value = clientId;
+      document.getElementById('api-settings-modal').classList.remove('hidden');
+    }
+
+    function closeApiSettings() {
+      document.getElementById('api-settings-modal').classList.add('hidden');
+    }
+
+    function saveApiSettings() {
+      apiUrl = document.getElementById('api-url-input').value.trim();
+      clientId = (document.getElementById('client-id-input').value.trim() || 'SHC_01').toUpperCase();
+      localStorage.setItem('shc_api_url', apiUrl);
+      localStorage.setItem('shc_client_id', clientId);
+      closeApiSettings();
+      fetchLiveClientData();
+    }
+
+    // ==================== DATA FETCHING ====================
+    async function fetchLiveClientData() {
+      // Allow URL query override (?clientId=SHC_02)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('clientId')) {
+        clientId = params.get('clientId').trim().toUpperCase();
+        localStorage.setItem('shc_client_id', clientId);
+      }
+
+      if (!apiUrl) {
+        allPrograms = DEMO_PROGRAMS;
+        renderSupplements(DEMO_SUPPLEMENTS);
+        renderWeeklySplit();
+        buildWorkoutDayTabs();
+        loadDayExercises(selectedDay);
+        renderProgressChart();
+        setDayMode('TD');
         return;
       }
 
-      card.classList.remove('hidden');
-      if (countEl) countEl.textContent = `${supplementsList.length}`;
-      listEl.innerHTML = supplementsList.map(s => {
+      setLoading(true, 'Loading your plan...');
+      try {
+        const res = await fetch(`${apiUrl}?clientId=${encodeURIComponent(clientId)}`);
+        const data = await res.json();
+        if (data.status !== 'ok') throw new Error(data.message || 'API error');
+
+        if (data.client) {
+          const name = String(data.client.Name || clientId).trim();
+          const firstName = name.split(' ')[0];
+          document.getElementById('client-greeting').textContent = `Hi, ${firstName}`;
+          document.getElementById('client-goal-pill').textContent = `Goal: ${data.client.Goal || 'Fitness'}`;
+          const initials = name.split(/\s+/).map(p => p[0] || '').join('').slice(0, 2).toUpperCase() || 'SH';
+          document.getElementById('client-initials').textContent = initials;
+
+          liveClientTargets = {
+            TD: {
+              cals: data.client.TD_Calories || 0,
+              protein: data.client.TD_Protein || 0,
+              carbs: data.client.TD_Carbs || 0,
+              fat: data.client.TD_Fat || 0
+            },
+            RD: {
+              cals: data.client.RD_Calories || 0,
+              protein: data.client.RD_Protein || 0,
+              carbs: data.client.RD_Carbs || 0,
+              fat: data.client.RD_Fat || 0
+            },
+            hydration: data.client.Hydration_L || 3.5,
+            steps: data.client.Step_Target || 10000
+          };
+
+          // Conditional Menstrual Cycle Card
+          const isFemale = String(data.client.Sex || '').trim().toLowerCase() === 'female';
+          document.getElementById('weekly-cycle-card')?.classList.toggle('hidden', !isFemale);
+        }
+
+        if (data.weeklyStats) {
+          const streak = Number(data.weeklyStats.streak) || 0;
+          const badge = document.getElementById('streak-badge');
+          if (badge) {
+            badge.textContent = `🔥 ${streak}-day streak`;
+            badge.classList.toggle('hidden', streak <= 0);
+          }
+          const wd = data.weeklyStats.workoutsDone || 0;
+          const wt = data.weeklyStats.workoutsTarget || 0;
+          document.getElementById('dash-adherence-text').textContent = `Weekly: ${wd}/${wt || '?'} sessions`;
+          if (data.weeklyStats.avgBw) document.getElementById('weekly-avg-bw').value = Number(data.weeklyStats.avgBw).toFixed(1);
+          if (data.weeklyStats.stepAvg) document.getElementById('weekly-step-avg').value = data.weeklyStats.stepAvg;
+          document.getElementById('weekly-adherence').value = `${wd}/${wt || '?'}`;
+        }
+
+        if (data.latestFeedback && data.latestFeedback.Coach_Feedback) {
+          document.getElementById('coach-feedback-banner').classList.remove('hidden');
+          document.getElementById('coach-feedback-text').textContent = data.latestFeedback.Coach_Feedback;
+          document.getElementById('coach-feedback-date').textContent = data.latestFeedback.Date || '';
+        }
+
+        if (data.lastMeasurements) {
+          if (data.lastMeasurements.waist) document.getElementById('weekly-waist').placeholder = `Last: ${data.lastMeasurements.waist} cm`;
+          if (data.lastMeasurements.hips) document.getElementById('weekly-hips').placeholder = `Last: ${data.lastMeasurements.hips} cm`;
+          if (data.lastMeasurements.thighs) document.getElementById('weekly-thighs').placeholder = `Last: ${data.lastMeasurements.thighs} cm`;
+          if (data.lastMeasurements.arms) document.getElementById('weekly-arms').placeholder = `Last: ${data.lastMeasurements.arms} cm`;
+        }
+
+        if (data.latestPhotosUrl) {
+          const link = document.getElementById('last-photos-link');
+          link.href = data.latestPhotosUrl;
+          link.classList.remove('hidden');
+        }
+
+        allPrograms = Array.isArray(data.programs) && data.programs.length ? data.programs : DEMO_PROGRAMS;
+        lastExerciseLogs = data.lastLogs || {};
+        workoutHistory = Array.isArray(data.workoutHistory) ? data.workoutHistory : [];
+        progressSeries = Array.isArray(data.progressSeries) ? data.progressSeries : [];
+
+        renderSupplements(data.supplements || []);
+        renderWeeklySplit();
+        buildWorkoutDayTabs();
+        loadDayExercises(selectedDay);
+        renderProgressChart();
+        setDayMode('TD');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not reach sheet — using demo data');
+        allPrograms = DEMO_PROGRAMS;
+        renderSupplements(DEMO_SUPPLEMENTS);
+        renderWeeklySplit();
+        buildWorkoutDayTabs();
+        loadDayExercises(selectedDay);
+        renderProgressChart();
+        setDayMode('TD');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // ==================== SUPPLEMENTS & SPLIT ====================
+    function renderSupplements(list) {
+      const container = document.getElementById('supplements-list');
+      const countEl = document.getElementById('supplements-count');
+      if (!container) return;
+      if (!list || list.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-500">No supplements assigned yet.</p>`;
+        if (countEl) countEl.textContent = '';
+        return;
+      }
+      if (countEl) countEl.textContent = `${list.length} items`;
+      container.innerHTML = list.map(s => {
         const url = String(s.Product_URL || '').trim();
         return `
-          <div class="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1">
-            <div class="flex items-start justify-between gap-2">
-              <h3 class="text-xs font-extrabold text-white">${s.Supplement_Name || ''}</h3>
-              <span class="shrink-0 px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-bold text-emerald-400">${s.Dosage || ''}</span>
+          <div class="rounded-xl bg-slate-950 border border-slate-800/80 p-3 flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-white">${s.Supplement_Name || 'Supplement'}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${s.Dosage || ''} · ${s.Times_Per_Day || ''} · ${s.When_To_Take || ''}</p>
+              ${s.Notes ? `<p class="text-[10px] text-slate-500 mt-0.5">${s.Notes}</p>` : ''}
             </div>
-            <p class="text-[11px] text-slate-300">
-              ${s.Times_Per_Day ? `<span class="font-semibold text-white">${s.Times_Per_Day}</span>` : ''}
-              ${s.Times_Per_Day && s.When_To_Take ? ' • ' : ''}
-              ${s.When_To_Take || ''}
-            </p>
-            ${s.Notes ? `<p class="text-[10px] text-slate-400">${s.Notes}</p>` : ''}
-            ${url ? `
-              <a href="${url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 pt-0.5 text-[10px] font-bold text-sky-400 hover:underline">
-                <span>View Recommended Product →</span>
-              </a>
-            ` : ''}
+            ${url ? `<a href="${url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300 shrink-0">View →</a>` : ''}
           </div>
         `;
       }).join('');
     }
 
-    function renderWorkoutHistory() {
-      const list = document.getElementById('workout-history-list');
-      if (!list) return;
-      if (!workoutHistory || workoutHistory.length === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No logged workouts found yet.</p>';
-        return;
-      }
-      list.innerHTML = workoutHistory.map(sess => `
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <h3 class="text-sm font-extrabold text-white">${sess.sessionName}</h3>
-            <span class="text-[11px] font-semibold text-emerald-400">${sess.date}</span>
-          </div>
-          <div class="space-y-2">
-            ${sess.exercises.map(ex => `
-              <div>
-                <p class="text-xs font-bold text-slate-200">${ex.name}</p>
-                <div class="flex flex-wrap gap-1.5 mt-1">
-                  ${ex.sets.map(s => `<span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-[10px] font-semibold text-slate-300">Set ${s.set}: ${s.weight ? s.weight + 'kg × ' : ''}${s.reps}</span>`).join('')}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function startRestTimer(seconds) {
-      stopRestTimer();
-      restTimerRemaining = seconds;
-      updateRestTimerUI();
-      restTimerInterval = setInterval(() => {
-        restTimerRemaining -= 1;
-        updateRestTimerUI();
-        if (restTimerRemaining <= 0) {
-          stopRestTimer();
-          showToast('Rest complete — next set!');
-          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-        }
-      }, 1000);
-    }
-
-    function stopRestTimer() {
-      if (restTimerInterval) {
-        clearInterval(restTimerInterval);
-        restTimerInterval = null;
-      }
-    }
-
-    function updateRestTimerUI() {
-      const el = document.getElementById('rest-timer-display');
+    function renderWeeklySplit() {
+      const el = document.getElementById('weekly-split-list');
       if (!el) return;
-      const mins = String(Math.floor(Math.max(0, restTimerRemaining) / 60)).padStart(2, '0');
-      const secs = String(Math.max(0, restTimerRemaining) % 60).padStart(2, '0');
-      el.textContent = `${mins}:${secs}`;
+      const dayMap = {};
+      allPrograms.forEach(p => {
+        const d = String(p.Day || '').trim();
+        if (d && !dayMap[d]) dayMap[d] = p.Session_Name || 'Workout';
+      });
+      const days = Object.keys(dayMap);
+      el.innerHTML = days.map(d => `
+        <div class="flex items-center justify-between py-1 border-b border-slate-800/60 last:border-0">
+          <span class="font-bold text-slate-200">${d}</span>
+          <span class="text-slate-400">${dayMap[d]}</span>
+        </div>
+      `).join('') || `<p class="text-slate-500 text-[11px]">No sessions assigned.</p>`;
+      if (days.length > 0 && !dayMap[selectedDay]) selectedDay = days[0];
+      if (days.length > 0) document.getElementById('dash-today-session').textContent = dayMap[selectedDay] || days[0];
     }
 
-    function setProgressChart(type) {
-      activeChartType = type;
-      const btnBw = document.getElementById('btn-chart-bw');
-      const btnSteps = document.getElementById('btn-chart-steps');
-      if (type === 'bw') {
-        btnBw.className = 'px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950';
-        btnSteps.className = 'px-3 py-1 rounded-full text-[10px] font-bold text-slate-400';
-      } else {
-        btnSteps.className = 'px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950';
-        btnBw.className = 'px-3 py-1 rounded-full text-[10px] font-bold text-slate-400';
+    // ==================== PROGRESS CHART ====================
+    function setChartMetric(metric) {
+      currentChartMetric = metric;
+      const bBw = document.getElementById('chart-btn-bw');
+      const bSt = document.getElementById('chart-btn-steps');
+      if (bBw && bSt) {
+        bBw.className = `px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${metric === 'bw' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}`;
+        bSt.className = `px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${metric === 'steps' ? 'bg-sky-400 text-slate-950' : 'text-slate-400'}`;
       }
       renderProgressChart();
     }
 
     function renderProgressChart() {
-      const container = document.getElementById('progress-chart-container');
-      if (!container) return;
-      const pts = (progressSeries || []).filter(p => p[activeChartType] !== null && p[activeChartType] > 0);
-      if (pts.length < 2) {
-        container.innerHTML = `<p class="text-xs text-slate-500">Log at least 2 days to see your ${activeChartType === 'bw' ? 'weight' : 'steps'} chart.</p>`;
+      const box = document.getElementById('progress-chart-container');
+      if (!box) return;
+      const vals = (progressSeries || []).map(p => currentChartMetric === 'bw' ? p.bw : p.steps).filter(v => v != null && !isNaN(v));
+      if (vals.length < 2) {
+        box.innerHTML = `<p class="text-[11px] text-slate-500">Log at least 2 days to see your trend chart.</p>`;
         return;
       }
-      const w = 320, h = 110, pad = 16;
-      const vals = pts.map(p => p[activeChartType]);
-      const minV = Math.min(...vals);
-      const maxV = Math.max(...vals);
-      const range = (maxV - minV) || 1;
-      const coords = pts.map((p, i) => {
-        const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
-        const y = h - pad - ((p[activeChartType] - minV) / range) * (h - pad * 2);
-        return { x, y, val: p[activeChartType], date: p.date };
-      });
-      const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-      const stroke = activeChartType === 'bw' ? '#10b981' : '#38bdf8';
-      const first = pts[0];
-      const last = pts[pts.length - 1];
-      container.innerHTML = `
-        <div class="w-full">
-          <div class="flex justify-between text-[10px] text-slate-400 px-1 mb-1">
-            <span>${first.date}: <b class="text-white">${first[activeChartType]}</b></span>
-            <span>${last.date}: <b class="text-emerald-400">${last[activeChartType]}</b></span>
-          </div>
-          <svg viewBox="0 0 ${w} ${h}" class="w-full h-24 overflow-visible">
-            <polyline fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
-            ${coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="${stroke}" />`).join('')}
-          </svg>
-        </div>
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
+      const range = max - min || 1;
+      const w = 300, h = 90, pad = 8;
+      const pts = vals.map((v, i) => {
+        const x = pad + (i / (vals.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / range) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const color = currentChartMetric === 'bw' ? '#10b981' : '#38bdf8';
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          <polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+        </svg>
       `;
     }
 
-    function renderWeeklySplit() {
-      const grid = document.getElementById('weekly-split-grid');
-      if (!grid) return;
-      const days = [
-        { short: 'MON', full: 'Monday' },
-        { short: 'TUE', full: 'Tuesday' },
-        { short: 'WED', full: 'Wednesday' },
-        { short: 'THU', full: 'Thursday' },
-        { short: 'FRI', full: 'Friday' },
-        { short: 'SAT', full: 'Saturday' },
-        { short: 'SUN', full: 'Sunday' }
-      ];
-      const jsDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      const todayName = jsDays[new Date().getDay()];
-
-      grid.innerHTML = days.map(d => {
-        const match = allWorkouts.find(w => String(w.day || '').trim().toLowerCase() === d.full.toLowerCase());
-        const isToday = d.full === todayName;
-        let label = 'Rest';
-        let dotClass = 'bg-slate-600';
-
-        if (match) {
-          const sName = String(match.sessionName || 'Train').trim();
-          const isCardio = sName.toLowerCase().includes('cardio') || sName.toLowerCase().includes('hiit');
-          dotClass = isCardio ? 'bg-amber-400' : 'bg-emerald-400';
-          label = sName.split(/\s+/)[0].slice(0, 6);
-        }
-
-        return `
-          <div class="py-2.5 px-1 rounded-2xl border flex flex-col items-center gap-1.5 ${isToday ? 'bg-emerald-500/15 border-emerald-500/60' : 'bg-slate-950/70 border-slate-800'}">
-            <span class="text-[10px] font-bold ${isToday ? 'text-emerald-400' : 'text-slate-400'}">${d.short}</span>
-            <span class="w-2 h-2 rounded-full ${dotClass} ${isToday ? 'animate-pulse' : ''}"></span>
-            <span class="text-[9px] font-semibold leading-tight truncate w-full ${isToday ? 'text-white' : (match ? 'text-slate-300' : 'text-slate-500')}">${label}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderWorkoutDayTabs() {
+    // ==================== WORKOUT ENGINE ====================
+    function buildWorkoutDayTabs() {
       const tabsEl = document.getElementById('workout-day-tabs');
       if (!tabsEl) return;
-      const days = [...new Set(allWorkouts.map(w => w.day || 'Workout'))];
-      if (!days.includes(selectedDay) && days.length > 0) {
-        selectedDay = days[0];
-      }
-      exercises = allWorkouts.filter(w => (w.day || 'Workout') === selectedDay);
-
-      tabsEl.innerHTML = days.map(day => {
-        const isActive = day === selectedDay;
-        const safeDay = String(day).replace(/'/g, "\\'");
-        return `
-          <button type="button" onclick="selectWorkoutDay('${safeDay}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${isActive ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'}">
-            ${day}
-          </button>
-        `;
-      }).join('');
-
-      const subtitleEl = document.getElementById('workout-day-subtitle');
-      if (subtitleEl && exercises.length > 0) {
-        subtitleEl.textContent = `${selectedDay} • ${exercises[0].sessionName || 'Training Session'}`;
-      }
+      const days = [...new Set(allPrograms.map(p => String(p.Day || '').trim()).filter(Boolean))];
+      tabsEl.innerHTML = days.map(d => `
+        <button type="button" onclick="selectWorkoutDay('${d}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition ${d === selectedDay ? 'bg-emerald-500 text-slate-950 border-emerald-500' : 'bg-slate-900 text-slate-300 border-slate-800'}">${d}</button>
+      `).join('');
     }
 
     function selectWorkoutDay(day) {
       selectedDay = day;
+      buildWorkoutDayTabs();
+      loadDayExercises(day);
+    }
+
+    function loadDayExercises(day) {
+      const rows = allPrograms.filter(p => String(p.Day || '').trim() === day);
+      const sessName = rows[0]?.Session_Name || day;
+      document.getElementById('workout-session-subtitle').textContent = sessName;
+
+      exercises = rows.map((r, i) => {
+        const numSets = parseInt(r.Target_Sets, 10) || 3;
+        const exKey = String(r.Exercise_Name || '').trim().toLowerCase();
+        const prevMap = lastExerciseLogs[exKey] || {};
+        const sets = [];
+        for (let s = 1; s <= numSets; s++) {
+          const prev = prevMap[s] || null;
+          sets.push({
+            weight: prev?.weight ?? (r.Default_Weight !== 'BW' ? r.Default_Weight : '') ?? '',
+            reps: prev?.reps ?? String(r.Target_Reps || '').split('-')[0] ?? '',
+            prevWeight: prev?.weight ?? '',
+            prevReps: prev?.reps ?? '',
+            done: false
+          });
+        }
+        return {
+          id: `ex_${i}`,
+          order: r.Order || '',
+          name: r.Exercise_Name || 'Exercise',
+          sessionName: r.Session_Name || sessName,
+          category: r.Category || '',
+          targetSets: numSets,
+          targetReps: r.Target_Reps || '',
+          unit: r.Unit || 'reps',
+          notes: r.Coach_Notes || '',
+          expanded: i === 0,
+          sets
+        };
+      });
       renderExercises();
     }
 
-    function updateProgress() {
-      let totalSets = 0;
-      let doneSets = 0;
-      exercises.forEach(ex => {
-        const arr = completedSets[ex.id] || [];
-        totalSets += arr.length;
-        doneSets += arr.filter(Boolean).length;
-      });
-      const textEl = document.getElementById('sets-completed-text');
-      const barEl = document.getElementById('workout-progress-bar');
-      if (textEl) textEl.textContent = `${doneSets} / ${totalSets}`;
-      if (barEl) barEl.style.width = totalSets > 0 ? `${Math.round((doneSets / totalSets) * 100)}%` : '0%';
-    }
-
-    function isCardioExercise(ex) {
-      const text = `${ex.category || ''} ${ex.sessionName || ''} ${ex.unit || ''}`.toLowerCase();
-      return text.includes('cardio') || text.includes('hiit') || text.includes('conditioning') || String(ex.unit || '').toLowerCase() === 'min';
-    }
-
-    // Render interactive exercise cards
     function renderExercises() {
-      renderWorkoutDayTabs();
-      const container = document.getElementById('exercise-list');
-      if (!container) return;
-      container.innerHTML = exercises.map(ex => {
-        const isCardio = isCardioExercise(ex);
-        const setArr = completedSets[ex.id] || Array(isCardio ? 1 : (ex.defaultSets || 3)).fill(false);
-        const doneCount = setArr.filter(Boolean).length;
-        const totalSetsForEx = setArr.length;
-        const allDone = doneCount === totalSetsForEx;
-
-        if (isCardio) {
-          return `
-            <div class="rounded-2xl bg-slate-900 border ${allDone ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-slate-800'} p-3.5 flex items-center justify-between gap-3 transition-colors">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="px-2 py-1 rounded-lg border text-[11px] font-extrabold tracking-wide shrink-0 bg-amber-500/20 text-amber-300 border-amber-500/40">
-                  ${ex.code}
-                </span>
-                <div class="min-w-0">
-                  <h3 class="text-sm font-bold text-white truncate">${ex.name}</h3>
-                  <p class="text-[11px] text-slate-400 truncate">${ex.category || 'Cardio'}${ex.target && ex.target !== 'Cardio' ? ' • ' + ex.target : ''}</p>
-                  ${ex.videoUrl ? `
-                    <a href="${ex.videoUrl}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-sky-400 hover:underline">
-                      <span>▶ Watch Demo</span>
-                    </a>
-                  ` : ''}
-                </div>
-              </div>
-              <button type="button" onclick="toggleCardioDone('${ex.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${allDone ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/30' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'}">
-                ${allDone ? 'Done ✓' : 'Mark Done'}
-              </button>
-            </div>
-          `;
-        }
-
+      const list = document.getElementById('exercise-list');
+      if (!list) return;
+      list.innerHTML = exercises.map(ex => {
+        const completedCount = ex.sets.filter(s => s.done).length;
         return `
-          <div class="rounded-2xl bg-slate-900 border ${allDone ? 'border-emerald-500/50' : 'border-slate-800'} overflow-hidden transition-colors">
-            <!-- Accordion Header -->
-            <button type="button" onclick="toggleExercise('${ex.id}')" class="w-full p-3.5 flex items-center justify-between text-left hover:bg-slate-800/40 transition">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="px-2 py-1 rounded-lg border text-[11px] font-extrabold tracking-wide shrink-0 ${ex.supersetColor}">
-                  ${ex.code}
-                </span>
-                <div class="min-w-0">
-                  <h3 class="text-sm font-bold text-white truncate">${ex.name}</h3>
-                  <p class="text-[11px] text-slate-400 truncate">${ex.category} • ${ex.target}</p>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+            <button type="button" onclick="toggleExercise('${ex.id}')" class="w-full px-4 py-3.5 flex items-center justify-between text-left">
+              <div>
+                <div class="flex items-center gap-2">
+                  ${ex.order ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-black">${ex.order}</span>` : ''}
+                  <h3 class="text-sm font-extrabold text-white">${ex.name}</h3>
                 </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">${ex.targetSets} sets × ${ex.targetReps} ${ex.unit}</p>
               </div>
-              <div class="flex items-center gap-2 shrink-0 ml-2">
-                <span class="text-[11px] font-bold ${allDone ? 'text-emerald-400' : 'text-slate-400'}">${doneCount}/${totalSetsForEx}</span>
-                <svg class="w-4 h-4 text-slate-500 transition-transform duration-200 ${ex.expanded ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="6 9 12 15 18 9"/>
-                </svg>
-              </div>
+              <span class="text-[11px] font-bold ${completedCount === ex.sets.length ? 'text-emerald-400' : 'text-slate-500'}">${completedCount}/${ex.sets.length}</span>
             </button>
-
-            <!-- Set Logging Rows -->
-            <div class="${ex.expanded ? 'block' : 'hidden'} px-3.5 pb-3.5 pt-1 border-t border-slate-800/70 space-y-2">
-              ${ex.coachNotes ? `
-                <p class="mt-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-300 leading-snug">
-                  <span class="font-bold text-emerald-400">Coach Note:</span> ${ex.coachNotes}
-                </p>
-              ` : ''}
-              ${ex.videoUrl ? `
-                <a href="${ex.videoUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-[11px] font-bold text-sky-400 hover:bg-sky-500/25 transition">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  <span>Watch Exercise Demo</span>
-                </a>
-              ` : ''}
-              <div class="grid grid-cols-12 text-[10px] font-bold text-slate-500 uppercase tracking-wider px-1 pt-1">
-                <span class="col-span-2">Set</span>
-                <span class="col-span-4 text-center">Weight (kg)</span>
-                <span class="col-span-4 text-center">${ex.unit === 'sec' ? 'Time (s)' : 'Reps'}</span>
-                <span class="col-span-2 text-right">Done</span>
+            <div class="${ex.expanded ? '' : 'hidden'} px-3 pb-3 space-y-2 border-t border-slate-800/70 pt-2.5">
+              ${ex.notes ? `<div class="rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2 text-[11px] text-amber-300"><strong class="text-amber-400">Coach Note:</strong> ${ex.notes}</div>` : ''}
+              <div class="grid grid-cols-12 gap-2 px-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                <div class="col-span-2">Set</div>
+                <div class="col-span-4 text-center">Weight (kg)</div>
+                <div class="col-span-4 text-center">${ex.unit === 'sec' ? 'Sec' : 'Reps'}</div>
+                <div class="col-span-2 text-right">Done</div>
               </div>
-              ${setArr.map((isDone, idx) => {
-                const exLogKey = String(ex.name || '').trim().toLowerCase();
-                const prevSet = (lastExerciseLogs[exLogKey] && lastExerciseLogs[exLogKey][idx + 1]) ? lastExerciseLogs[exLogKey][idx + 1] : null;
-                const prevText = prevSet && (prevSet.weight || prevSet.reps)
-                  ? `Last: ${prevSet.weight ? prevSet.weight + 'kg' : ''}${prevSet.weight && prevSet.reps ? ' × ' : ''}${prevSet.reps || ''}`
-                  : '';
-                const prevWeightNum = prevSet ? parseFloat(prevSet.weight) : NaN;
-                const prevRepsNum = prevSet ? parseFloat(prevSet.reps) : NaN;
+              ${ex.sets.map((s, idx) => {
+                const isDone = s.done;
+                const prevText = (s.prevWeight !== '' || s.prevReps !== '')
+                  ? `Last: ${s.prevWeight || 'BW'}kg × ${s.prevReps || '--'}`
+                  : 'No previous log';
                 return `
-                  <div class="p-1.5 rounded-xl transition-colors ${isDone ? 'bg-emerald-500/10' : 'bg-slate-950/60'}">
-                    <div class="grid grid-cols-12 items-center gap-2">
-                      <span class="col-span-2 text-xs font-bold ${isDone ? 'text-emerald-400' : 'text-slate-300'} pl-1.5">#${idx + 1}</span>
+                  <div class="rounded-xl bg-slate-950/70 border ${isDone ? 'border-emerald-500/40' : 'border-slate-800/80'} p-2">
+                    <div class="grid grid-cols-12 gap-2 items-center">
+                      <div class="col-span-2 text-xs font-black text-slate-400 pl-1">#${idx + 1}</div>
                       <div class="col-span-4">
-                        <input id="w-${ex.id}-${idx}" type="text" value="${ex.defaultWeight}" oninput="checkPrBadge('${ex.id}', ${idx}, ${isNaN(prevWeightNum) ? 'null' : prevWeightNum}, ${isNaN(prevRepsNum) ? 'null' : prevRepsNum})" aria-label="Weight for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+                        <input id="w-${ex.id}-${idx}" type="number" step="0.5" value="${s.weight}" oninput="updateSetField('${ex.id}', ${idx}, 'weight', this.value)" placeholder="kg" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
                       </div>
                       <div class="col-span-4">
-                        <input id="r-${ex.id}-${idx}" type="number" value="${ex.defaultReps}" oninput="checkPrBadge('${ex.id}', ${idx}, ${isNaN(prevWeightNum) ? 'null' : prevWeightNum}, ${isNaN(prevRepsNum) ? 'null' : prevRepsNum})" aria-label="Reps for ${ex.name} set ${idx + 1}" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+                        <input id="r-${ex.id}-${idx}" type="number" value="${s.reps}" oninput="updateSetField('${ex.id}', ${idx}, 'reps', this.value)" placeholder="reps" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
                       </div>
                       <div class="col-span-2 flex justify-end">
                         <button type="button" onclick="toggleSetDone('${ex.id}', ${idx})" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all ${isDone ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/40' : 'bg-slate-800 text-slate-500 hover:text-slate-300'}">
@@ -1135,31 +853,56 @@
                           </svg>
                         </button>
                       </div>
-    function setWorkoutMode(mode) {
-      const btnToday = document.getElementById('btn-workout-today');
-      const btnHistory = document.getElementById('btn-workout-history');
-      const todayView = document.getElementById('workout-today-view');
-      const historyView = document.getElementById('workout-history-view');
-
-      if (mode === 'today') {
-        btnToday.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm';
-        btnHistory.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white';
-        todayView.classList.remove('hidden');
-        historyView.classList.add('hidden');
-      } else {
-        btnHistory.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm';
-        btnToday.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white';
-        todayView.classList.add('hidden');
-        historyView.classList.remove('hidden');
-      }
-      const vp = document.getElementById('app-viewport');
-      if (vp) vp.scrollTop = 0;
+                    </div>
+                    <div class="flex items-center justify-between px-1.5 pt-1">
+                      <span class="text-[10px] font-medium text-slate-500">${prevText}</span>
+                      <span id="pr-${ex.id}-${idx}" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-[9px] font-extrabold text-amber-300">🏆 PR!</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateProgress();
+      exercises.forEach(ex => ex.sets.forEach((_, idx) => checkPR(ex.id, idx)));
     }
 
-    function toggleSetDone(id, idx) {
-      if (!completedSets[id]) return;
-      completedSets[id][idx] = !completedSets[id][idx];
-      if (completedSets[id][idx]) {
+    function toggleExercise(id) {
+      const ex = exercises.find(e => e.id === id);
+      if (ex) {
+        ex.expanded = !ex.expanded;
+        renderExercises();
+      }
+    }
+
+    function updateSetField(exId, idx, field, val) {
+      const ex = exercises.find(e => e.id === exId);
+      if (!ex || !ex.sets[idx]) return;
+      ex.sets[idx][field] = val;
+      checkPR(exId, idx);
+    }
+
+    function checkPR(exId, idx) {
+      const ex = exercises.find(e => e.id === exId);
+      const badge = document.getElementById(`pr-${exId}-${idx}`);
+      if (!ex || !badge || !ex.sets[idx]) return;
+      const s = ex.sets[idx];
+      const curW = parseFloat(s.weight);
+      const curR = parseFloat(s.reps);
+      const prevW = parseFloat(s.prevWeight);
+      const prevR = parseFloat(s.prevReps);
+      const isWeightPR = !isNaN(curW) && !isNaN(prevW) && curW > prevW;
+      const isRepPR = !isNaN(curW) && !isNaN(prevW) && curW >= prevW && !isNaN(curR) && !isNaN(prevR) && curR > prevR;
+      badge.classList.toggle('hidden', !(isWeightPR || isRepPR));
+    }
+
+    function toggleSetDone(exId, idx) {
+      const ex = exercises.find(e => e.id === exId);
+      if (!ex || !ex.sets[idx]) return;
+      ex.sets[idx].done = !ex.sets[idx].done;
+      if (ex.sets[idx].done) {
         startRestTimer(90);
       } else {
         stopRestTimer();
@@ -1168,565 +911,200 @@
     }
 
     function toggleCardioDone(id) {
-      if (!completedSets[id]) return;
-      completedSets[id][0] = !completedSets[id][0];
-      renderExercises();
-    }
-
-    function openTodaySession() {
-      const todayName = getTodayDayName();
-      const hasToday = allWorkouts.some(w => String(w.day || '').trim().toLowerCase() === todayName.toLowerCase());
-      if (hasToday) {
-        selectedDay = todayName;
-      }
-      switchTab('workout');
-      renderExercises();
-    }
-
-    function checkPrBadge(exId, idx, prevWeight, prevReps) {
-      const badge = document.getElementById(`pr-${exId}-${idx}`);
-      const wInput = document.getElementById(`w-${exId}-${idx}`);
-      const rInput = document.getElementById(`r-${exId}-${idx}`);
-      if (!badge || !wInput || !rInput) return;
-
-      const typedW = parseFloat(wInput.value);
-      const typedR = parseFloat(rInput.value);
-
-      const isWeightPr = prevWeight !== null && !isNaN(typedW) && typedW > prevWeight;
-      const isRepPr = prevWeight !== null && prevReps !== null && !isNaN(typedW) && !isNaN(typedR) && typedW >= prevWeight && typedR > prevReps;
-
-      if (isWeightPr || isRepPr) {
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
+      const ex = exercises.find(e => e.id === id);
+      if (ex && ex.sets[0]) {
+        ex.sets[0].done = !ex.sets[0].done;
+        renderExercises();
       }
     }
 
-    // ================================================================
-    // CHECK-IN RATINGS & SUBMIT
-    // ================================================================
-    let selectedSleepRating = 4;
-    let selectedStressRating = 2;
-
-    function setRating(type, val) {
-      if (type === 'sleep') selectedSleepRating = val;
-      if (type === 'stress') selectedStressRating = val;
-      const buttons = document.querySelectorAll(`.rating-btn-${type}`);
-      const labelsMap = {
-        sleep: { 1: 'Poor', 2: 'Fair', 3: 'Okay', 4: 'Good', 5: 'Great' },
-        stress: { 1: 'Very Low', 2: 'Low', 3: 'Moderate', 4: 'High', 5: 'Very High' }
-      };
-      buttons.forEach((btn, i) => {
-        const num = i + 1;
-        if (num === val) {
-          btn.className = type === 'sleep'
-            ? `rating-btn-${type} py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500 text-xs font-bold text-emerald-400 transition`
-            : `rating-btn-${type} py-2.5 rounded-xl bg-amber-500/20 border border-amber-500 text-xs font-bold text-amber-400 transition`;
-        } else {
-          btn.className = `rating-btn-${type} py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400 transition`;
-        }
+    function updateProgress() {
+      let total = 0, done = 0;
+      exercises.forEach(ex => {
+        total += ex.sets.length;
+        done += ex.sets.filter(s => s.done).length;
       });
-      document.getElementById(`${type}-label`).textContent = `${val} / 5 — ${labelsMap[type][val]}`;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const bar = document.getElementById('workout-progress-bar');
+      const lbl = document.getElementById('workout-progress-label');
+      if (bar) bar.style.width = `${pct}%`;
+      if (lbl) lbl.textContent = `${done}/${total} sets`;
     }
 
-    async function submitCheckIn(e) {
-      e.preventDefault();
-      const payload = {
-        type: 'daily_log',
-        bodyweight: document.getElementById('input-weight')?.value || '',
-        steps: document.getElementById('input-steps')?.value || '',
-        hydration: document.getElementById('input-hydration')?.value || '',
-        sleep: selectedSleepRating,
-        stress: selectedStressRating,
-        notes: document.getElementById('input-daily-notes')?.value || ''
-      };
-      await postToSheet(payload, 'Daily log synced to Google Sheet!');
-    }
-    async function submitWeeklyCheckIn(e) {
-      e.preventDefault();
-      const photoKeys = ['front', 'side', 'back'].filter(k => pendingPhotos[k]);
-      const hasPhotos = photoKeys.length > 0;
-
-      // Upload each original full-resolution photo sequentially (no compression!)
-      for (const k of photoKeys) {
-        showToast(`Uploading full-res ${k} photo...`);
-        await postToSheet({
-          type: 'photo_upload',
-          label: k,
-          dataUrl: pendingPhotos[k]
-        }, `Uploaded ${k} photo!`);
-      }
-
-      const payload = {
-        type: 'weekly_checkin',
-        avgBw: document.getElementById('input-weight')?.value || '',
-        stepAvg: document.getElementById('input-steps')?.value || '',
-        adherence: '',
-        waist: document.getElementById('weekly-waist')?.value || '',
-        hips: document.getElementById('weekly-hips')?.value || '',
-        thighs: document.getElementById('weekly-thighs')?.value || '',
-        arms: document.getElementById('weekly-arms')?.value || '',
-        energy: document.getElementById('weekly-energy')?.value || '',
-        digestion: document.getElementById('weekly-digestion')?.value || '',
-        stress: document.getElementById('weekly-stress')?.value || '',
-        cycleDay: document.getElementById('weekly-cycle-day')?.value || '',
-        cycleStatus: document.getElementById('weekly-cycle-status')?.value || '',
-        cycleNotes: document.getElementById('weekly-cycle-notes')?.value || '',
-        wins: document.getElementById('weekly-wins')?.value || '',
-        photosUrl: '',
-        hasPhotos: hasPhotos
-      };
-      showToast(hasPhotos ? 'Linking Drive folder & saving...' : 'Syncing Weekly Check-In...');
-      await postToSheet(payload, hasPhotos ? 'Check-In & full-res photos saved!' : 'Weekly Check-In synced to Weekly_CheckIns!');
-      pendingPhotos.front = '';
-      pendingPhotos.side = '';
-      pendingPhotos.back = '';
-    }
-
-    function setCheckInMode(mode) {
-      const btnDaily = document.getElementById('btn-checkin-daily');
-      const btnWeekly = document.getElementById('btn-checkin-weekly');
-      const dailyView = document.getElementById('checkin-daily-view');
-      const weeklyView = document.getElementById('checkin-weekly-view');
-
-      if (mode === 'daily') {
-        btnDaily.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm';
-        btnWeekly.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center justify-center gap-1.5';
-        dailyView.classList.remove('hidden');
-        weeklyView.classList.add('hidden');
-      } else {
-        btnWeekly.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow-sm flex items-center justify-center gap-1.5';
-        btnDaily.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white';
-        dailyView.classList.add('hidden');
-        weeklyView.classList.remove('hidden');
-      }
-      document.getElementById('app-viewport').scrollTop = 0;
-    }
-
-    function openWeeklyCheckInFromBanner() {
-      switchTab('checkin');
-      setCheckInMode('weekly');
-    }
-
-    function previewPhoto(input, imgId, placeholderId) {
-      if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const originalDataUrl = e.target.result;
-          const img = document.getElementById(imgId);
-          const placeholder = document.getElementById(placeholderId);
-          img.src = originalDataUrl;
-          img.classList.remove('hidden');
-          placeholder.classList.add('hidden');
-
-          // Keep 100% original full-resolution image (no compression)
-          if (imgId.includes('front')) pendingPhotos.front = originalDataUrl;
-          if (imgId.includes('side')) pendingPhotos.side = originalDataUrl;
-          if (imgId.includes('back')) pendingPhotos.back = originalDataUrl;
-        };
-        reader.readAsDataURL(input.files[0]);
-      }
-    }
-
-    // ================================================================
-    // TOAST NOTIFICATION
-    // ================================================================
-    let toastTimer = null;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-message');
-      if (!toast || !toastMsg) return;
-      toastMsg.textContent = message;
-      toast.classList.remove('hidden');
-      toast.classList.remove('toast-enter');
-      void toast.offsetWidth;
-      toast.classList.add('toast-enter');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3000);
-    }
-
-    // ================================================================
-    // LIVE GOOGLE SHEET API SYNC
-    // ================================================================
-    let SHEET_API_URL = localStorage.getItem('shc_api_url') || '';
-    let CLIENT_ID = localStorage.getItem('shc_client_id') || 'SHC_01';
-    const liveClientTargets = {
-      tdCals: 0, tdP: 0, tdF: 0, tdC: 0,
-      rdCals: 0, rdP: 0, rdF: 0, rdC: 0
-    };
-
-    function getInitials(fullName) {
-      if (!fullName) return '--';
-      return fullName.trim().split(/\s+/).map(p => p[0]).join('').toUpperCase().slice(0, 2);
-    }
-
-    function getWeeksUntil(goalDateStr) {
-      if (!goalDateStr) return null;
-      const str = String(goalDateStr).trim();
-      let goal = null;
-      // Handle dd-MM-yyyy format safely
-      const dmyMatch = str.match(/^(\d{2})-(\d{2})-(\d{4})$/);
-      if (dmyMatch) {
-        goal = new Date(`${dmyMatch[3]}-${dmyMatch[2]}-${dmyMatch[1]}T00:00:00`);
-      } else {
-        goal = new Date(str);
-      }
-      if (!goal || isNaN(goal.getTime())) return null;
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      const diffMs = goal.getTime() - now.getTime();
-      return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24 * 7)));
-    }
-
-    function registerPWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0b1120"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#10b981" font-family="Arial,sans-serif" font-weight="bold" font-size="68">SHC</text></svg>`;
-      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
-      const manifest = {
-        name: 'TEAM SHC Coaching',
-        short_name: 'TEAM SHC',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#0b1120',
-        theme_color: '#0b1120',
-        icons: [
-          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
-          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const manifestEl = document.getElementById('pwa-manifest');
-      if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
-
-      if ('serviceWorker' in navigator) {
-        const swCode = `self.addEventListener('fetch', () => {});`;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-      }
-    }
-
-    function openApiSettings() {
-      document.getElementById('api-url-input').value = SHEET_API_URL;
-      document.getElementById('client-id-input').value = CLIENT_ID;
-      document.getElementById('api-modal').classList.remove('hidden');
-    }
-
-    function closeApiSettings() {
-      document.getElementById('api-modal').classList.add('hidden');
-    }
-
-    async function saveApiSettings() {
-      SHEET_API_URL = document.getElementById('api-url-input').value.trim();
-      CLIENT_ID = document.getElementById('client-id-input').value.trim() || 'SHC_01';
-      localStorage.setItem('shc_api_url', SHEET_API_URL);
-      localStorage.setItem('shc_client_id', CLIENT_ID);
-      closeApiSettings();
-      applyHeaderVisibility();
-      if (SHEET_API_URL) {
-        await fetchLiveClientData();
-      }
-    }
-
-    function applyHeaderVisibility() {
-      const headerEl = document.getElementById('app-header');
-      if (!headerEl) return;
-      const forceSettings = new URLSearchParams(window.location.search).get('settings') === '1';
-      if (SHEET_API_URL && CLIENT_ID && !forceSettings) {
-        headerEl.classList.add('hidden');
-      } else {
-        headerEl.classList.remove('hidden');
-      }
-    }
-
-    function applyCachedClientData() {
-      const raw = localStorage.getItem('shc_cached_client_' + CLIENT_ID);
-      if (!raw) return;
-      try {
-        const cached = JSON.parse(raw);
-        if (cached.Name) {
-          document.getElementById('client-name').textContent = cached.Name;
-          document.getElementById('client-initials').textContent = getInitials(cached.Name);
-        }
-        const goalName = cached.Goal || 'Goal';
-        const weeksLeft = getWeeksUntil(cached.Goal_Date);
-        const pillEl = document.getElementById('goal-summary-pill');
-        if (pillEl) {
-          pillEl.textContent = weeksLeft !== null ? `${goalName} • ${weeksLeft} wks left` : goalName;
-        }
-        if (cached.Step_Target) {
-          const stepsEl = document.getElementById('target-steps');
-          if (stepsEl) stepsEl.textContent = Number(cached.Step_Target).toLocaleString() + ' steps';
-        }
-      } catch (e) {}
-    }
-
-    async function fetchLiveClientData() {
-      if (!SHEET_API_URL) return;
-      try {
-        document.getElementById('sync-badge-text').textContent = 'Syncing...';
-        const res = await fetch(`${SHEET_API_URL}?clientId=${encodeURIComponent(CLIENT_ID)}`);
-        const data = await res.json();
-        if (data.status === 'ok') {
-          if (data.client) {
-            localStorage.setItem('shc_cached_client_' + CLIENT_ID, JSON.stringify(data.client));
-            if (data.client.Name) {
-              document.getElementById('client-name').textContent = data.client.Name;
-              const initialsEl = document.getElementById('client-initials');
-              if (initialsEl) initialsEl.textContent = getInitials(data.client.Name);
-            }
-            const goalName = data.client.Goal || 'Goal';
-            const weeksLeft = getWeeksUntil(data.client.Goal_Date);
-            if (data.client.Step_Target !== undefined && data.client.Step_Target !== '') {
-              const stepTargetEl = document.getElementById('target-steps');
-              if (stepTargetEl) {
-                stepTargetEl.textContent = Number(data.client.Step_Target).toLocaleString() + ' steps';
-              }
-            }
-
-            // Show Menstrual Cycle card only for Female clients
-            const isFemale = String(data.client.Sex || '').trim().toLowerCase() === 'female';
-            document.getElementById('weekly-cycle-card')?.classList.toggle('hidden', !isFemale);
-
-            // Starting BW from Timeline
-            const startBwEl = document.getElementById('stat-starting-bw');
-            if (startBwEl) {
-              const sbw = data.client.Starting_BW;
-              startBwEl.innerHTML = (sbw !== '' && sbw != null)
-                ? `${Number(sbw).toFixed(1)} <span class="text-[10px] font-medium text-slate-400">kg</span>`
-                : `-- <span class="text-[10px] font-medium text-slate-400">kg</span>`;
-            }
-
-            // Update Daily Targets / Nutrition directly from Timeline tab
-            if (data.client.TD_Calories !== undefined && data.client.TD_Calories !== '') liveClientTargets.tdCals = Number(data.client.TD_Calories) || 0;
-            if (data.client.TD_Protein !== undefined && data.client.TD_Protein !== '') liveClientTargets.tdP = Math.round(Number(data.client.TD_Protein) || 0);
-            if (data.client.TD_Fat !== undefined && data.client.TD_Fat !== '') liveClientTargets.tdF = Math.round(Number(data.client.TD_Fat) || 0);
-            if (data.client.TD_Carbs !== undefined && data.client.TD_Carbs !== '') liveClientTargets.tdC = Math.round(Number(data.client.TD_Carbs) || 0);
-            if (data.client.RD_Calories !== undefined && data.client.RD_Calories !== '') liveClientTargets.rdCals = Number(data.client.RD_Calories) || 0;
-            if (data.client.RD_Protein !== undefined && data.client.RD_Protein !== '') liveClientTargets.rdP = Math.round(Number(data.client.RD_Protein) || 0);
-            if (data.client.RD_Fat !== undefined && data.client.RD_Fat !== '') liveClientTargets.rdF = Math.round(Number(data.client.RD_Fat) || 0);
-            if (data.client.RD_Carbs !== undefined && data.client.RD_Carbs !== '') liveClientTargets.rdC = Math.round(Number(data.client.RD_Carbs) || 0);
-            if (data.client.Hydration_L !== undefined && data.client.Hydration_L !== '') {
-              const targetL = Number(data.client.Hydration_L);
-              const hydEl = document.getElementById('target-hydration');
-              if (hydEl) hydEl.textContent = targetL.toFixed(1) + 'L';
-              const dailyHydLabel = document.getElementById('daily-hydration-target-label');
-              if (dailyHydLabel) dailyHydLabel.textContent = `Daily target: ${targetL.toFixed(1)}L`;
-              const markerEl = document.getElementById('hydration-target-marker');
-              if (markerEl) {
-                const pct = Math.min(100, Math.max(0, (targetL / 5) * 100));
-                markerEl.style.left = `${pct}%`;
-                markerEl.textContent = `${targetL.toFixed(1)}L`;
-              }
-            }
-            setDayMode('TD');
-          }
-
-          // Weekly & Dashboard Averages (Real data or clean '--')
-          const avgBwEl = document.getElementById('stat-current-avg');
-          const weeklyAvgBwEl = document.getElementById('weekly-avg-bw');
-          const weeklyStepAvgEl = document.getElementById('weekly-step-avg');
-          const workoutsStatEl = document.getElementById('stat-workouts');
-          const cardioStatEl = document.getElementById('stat-cardio');
-          const weeklyAdhEl = document.getElementById('weekly-adherence');
-
-          if (data.weeklyStats) {
-            liveWeeklyStats = data.weeklyStats;
-            if (data.weeklyStats.avgBw !== null && data.weeklyStats.avgBw !== undefined) {
-              if (avgBwEl) avgBwEl.innerHTML = `${Number(data.weeklyStats.avgBw).toFixed(1)} <span class="text-[9px] font-medium text-slate-400">kg</span>`;
-              if (weeklyAvgBwEl) weeklyAvgBwEl.textContent = `${Number(data.weeklyStats.avgBw).toFixed(1)} kg`;
-            } else {
-              if (avgBwEl) avgBwEl.innerHTML = `-- <span class="text-[9px] font-medium text-slate-400">kg</span>`;
-              if (weeklyAvgBwEl) weeklyAvgBwEl.textContent = '--';
-            }
-            if (data.weeklyStats.stepAvg !== null && data.weeklyStats.stepAvg !== undefined) {
-              if (weeklyStepAvgEl) weeklyStepAvgEl.textContent = Number(data.weeklyStats.stepAvg).toLocaleString();
-            } else {
-              if (weeklyStepAvgEl) weeklyStepAvgEl.textContent = '--';
-            }
-            const wText = data.weeklyStats.workoutsTarget > 0
-              ? `${data.weeklyStats.workoutsDone}/${data.weeklyStats.workoutsTarget}`
-              : (data.weeklyStats.workoutsDone > 0 ? `${data.weeklyStats.workoutsDone}` : '--');
-            const cText = data.weeklyStats.cardioTarget > 0
-              ? `${data.weeklyStats.cardioDone}/${data.weeklyStats.cardioTarget}`
-              : (data.weeklyStats.cardioDone > 0 ? `${data.weeklyStats.cardioDone}` : '--');
-            if (workoutsStatEl) workoutsStatEl.textContent = wText;
-            if (cardioStatEl) cardioStatEl.textContent = cText;
-            if (weeklyAdhEl) weeklyAdhEl.textContent = `W:${wText} C:${cText}`;
-            const streakBadge = document.getElementById('streak-badge');
-            const streakText = document.getElementById('streak-badge-text');
-            if (streakBadge && streakText && data.weeklyStats.streak > 0) {
-              streakText.textContent = `🔥 ${data.weeklyStats.streak}-day streak`;
-              streakBadge.classList.remove('hidden');
-            }
-            renderTodaySessionCard();
-          }
-
-          if (data.lastMeasurements) {
-            const m = data.lastMeasurements;
-            const wEl = document.getElementById('weekly-waist');
-            const hEl = document.getElementById('weekly-hips');
-            const tEl = document.getElementById('weekly-thighs');
-            const aEl = document.getElementById('weekly-arms');
-            if (wEl && m.waist) wEl.placeholder = `Last: ${m.waist} cm`;
-            if (hEl && m.hips) hEl.placeholder = `Last: ${m.hips} cm`;
-            if (tEl && m.thighs) tEl.placeholder = `Last: ${m.thighs} cm`;
-            if (aEl && m.arms) aEl.placeholder = `Last: ${m.arms} cm`;
-          }
-
-          if (data.latestPhotosUrl) {
-            const linkEl = document.getElementById('latest-photos-link');
-            if (linkEl) {
-              linkEl.href = data.latestPhotosUrl;
-              linkEl.classList.remove('hidden');
-            }
-          }
-
-          if (data.lastLogs && typeof data.lastLogs === 'object') {
-            lastExerciseLogs = data.lastLogs;
-          }
-          if (Array.isArray(data.workoutHistory)) {
-            workoutHistory = data.workoutHistory;
-            renderWorkoutHistory();
-          }
-          if (Array.isArray(data.progressSeries)) {
-            progressSeries = data.progressSeries;
-            renderProgressChart();
-          }
-          if (Array.isArray(data.supplements)) {
-            supplementsList = data.supplements;
-            renderSupplements();
-          }
-          if (data.latestDailyLog) {
-            const log = data.latestDailyLog;
-            const weightEl = document.getElementById('input-weight');
-            const stepsEl = document.getElementById('input-steps');
-            const hydEl = document.getElementById('input-hydration');
-            const hydValEl = document.getElementById('hydration-value');
-            const notesEl = document.getElementById('input-daily-notes');
-            if (weightEl) weightEl.value = log.Bodyweight_kg != null ? log.Bodyweight_kg : '';
-            if (stepsEl) stepsEl.value = log.Steps != null ? log.Steps : '';
-            if (hydEl && log.Hydration_L !== '' && log.Hydration_L != null) {
-              hydEl.value = log.Hydration_L;
-              if (hydValEl) hydValEl.textContent = parseFloat(log.Hydration_L).toFixed(1) + 'L';
-            }
-            if (log.Sleep_1_to_5) setRating('sleep', Number(log.Sleep_1_to_5));
-            if (log.Stress_1_to_5) setRating('stress', Number(log.Stress_1_to_5));
-            if (notesEl) notesEl.value = log.Client_Notes != null ? log.Client_Notes : '';
-          } else {
-            const weightEl = document.getElementById('input-weight');
-            const stepsEl = document.getElementById('input-steps');
-            const hydEl = document.getElementById('input-hydration');
-            const hydValEl = document.getElementById('hydration-value');
-            const notesEl = document.getElementById('input-daily-notes');
-            if (weightEl) weightEl.value = '';
-            if (stepsEl) stepsEl.value = '';
-            if (hydEl) hydEl.value = '0';
-            if (hydValEl) hydValEl.textContent = '0.0L';
-            if (notesEl) notesEl.value = '';
-          }
-          if (Array.isArray(data.programs) && data.programs.length > 0) {
-            allWorkouts = data.programs.map((p, i) => {
-              const id = 'ex-live-' + i;
-              const categoryStr = String(p.Category || 'General');
-              const sessionStr = String(p.Session_Name || p.Day || 'Training Session');
-              const unitStr = String(p.Unit || 'reps');
-              const cardioCheck = `${categoryStr} ${sessionStr} ${unitStr}`.toLowerCase();
-              const isCardio = cardioCheck.includes('cardio') || cardioCheck.includes('hiit') || cardioCheck.includes('conditioning') || unitStr.toLowerCase() === 'min';
-              const setCount = isCardio ? 1 : (Number(p.Target_Sets) || 3);
-              completedSets[id] = Array(setCount).fill(false);
-              return {
-                id,
-                day: p.Day || 'Workout',
-                sessionName: sessionStr,
-                code: p.Order || String(i + 1),
-                name: p.Exercise_Name || 'Exercise',
-                category: categoryStr,
-                target: isCardio ? (p.Target_Reps ? String(p.Target_Reps).trim() : 'Cardio') : `${setCount} sets × ${p.Target_Reps || '10'} ${unitStr}`,
-                unit: unitStr,
-                defaultSets: setCount,
-                defaultReps: String(p.Target_Reps || '10').split('-')[0],
-                defaultWeight: String(p.Default_Weight || 'BW'),
-                videoUrl: String(p.Demo_Video_URL || '').trim(),
-                coachNotes: String(p.Coach_Notes || '').trim(),
-                supersetColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-                expanded: i === 0
-              };
-            });
-            selectedDay = allWorkouts[0].day;
-            renderExercises();
-            renderWeeklySplit();
-            renderTodaySessionCard();
-          }
-          document.getElementById('sync-badge-text').textContent = 'Sheet Live';
-          showToast('Synced live data from Google Sheet!');
-        }
-      } catch (err) {
-        document.getElementById('sync-badge-text').textContent = 'Offline Demo';
-        showToast('Could not reach sheet — using demo data');
-      }
-    }
-
-    async function postToSheet(payload, successMsg) {
-      if (!SHEET_API_URL) {
-        showToast(successMsg + ' (Demo mode — tap ⚙️ to link sheet)');
+    function renderWorkoutHistory() {
+      const container = document.getElementById('workout-history-list');
+      if (!container) return;
+      if (!workoutHistory || workoutHistory.length === 0) {
+        container.innerHTML = `<div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 text-center text-xs text-slate-500">No logged workouts yet. Complete a session to see it here!</div>`;
         return;
       }
-      try {
-        await fetch(SHEET_API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...payload, clientId: CLIENT_ID })
-        });
-        showToast(successMsg);
-      } catch (err) {
-        showToast('Sync error — saved locally');
-      }
+      container.innerHTML = workoutHistory.map(sess => `
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-white">${sess.sessionName}</h3>
+            <span class="text-[10px] font-bold text-slate-400">${sess.date}</span>
+          </div>
+          <div class="space-y-1">
+            ${(sess.exercises || []).map(ex => `
+              <div class="text-[11px] text-slate-300 flex items-start justify-between gap-2">
+                <span class="font-semibold">${ex.name}</span>
+                <span class="text-slate-400 text-right">${(ex.sets || []).map(st => `${st.weight || 'BW'}×${st.reps}`).join(', ')}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
-    async function finishAndSyncWorkout() {
-      const sets = [];
+    // ==================== REST TIMER ====================
+    function startRestTimer(seconds) {
+      stopRestTimer();
+      restSecondsLeft = seconds;
+      updateRestTimerDisplay();
+      restTimerInterval = setInterval(() => {
+        restSecondsLeft--;
+        updateRestTimerDisplay();
+        if (restSecondsLeft <= 0) {
+          stopRestTimer();
+          showToast('Rest complete — next set!');
+        }
+      }, 1000);
+    }
+
+    function stopRestTimer() {
+      if (restTimerInterval) clearInterval(restTimerInterval);
+      restTimerInterval = null;
+      const el = document.getElementById('rest-timer-display');
+      if (el) el.textContent = '01:30';
+    }
+
+    function updateRestTimerDisplay() {
+      const m = String(Math.floor(restSecondsLeft / 60)).padStart(2, '0');
+      const s = String(restSecondsLeft % 60).padStart(2, '0');
+      const el = document.getElementById('rest-timer-display');
+      if (el) el.textContent = `${m}:${s}`;
+    }
+
+    // ==================== SYNC & SUBMISSIONS ====================
+    async function syncWorkoutToSheet() {
+      const setsToSave = [];
       exercises.forEach(ex => {
-        (completedSets[ex.id] || []).forEach((done, idx) => {
-          if (done) {
-            const wInput = document.getElementById(`w-${ex.id}-${idx}`);
-            const rInput = document.getElementById(`r-${ex.id}-${idx}`);
-            sets.push({
-              sessionName: ex.sessionName || selectedDay || 'Workout',
-              order: ex.code,
+        ex.sets.forEach((s, idx) => {
+          if (s.done) {
+            setsToSave.push({
+              sessionName: ex.sessionName,
+              order: ex.order,
               exerciseName: ex.name,
               setNumber: idx + 1,
-              weight: wInput ? wInput.value : ex.defaultWeight,
-              reps: rInput ? rInput.value : ex.defaultReps,
+              weight: s.weight,
+              reps: s.reps,
               completed: true
             });
           }
         });
       });
-      await postToSheet({ type: 'workout', sets }, `Synced ${sets.length || 1} sets to Coach's Sheet!`);
+      if (setsToSave.length === 0) {
+        showToast('Tick off at least one set first!');
+        return;
+      }
+      if (!apiUrl) {
+        showToast(`Demo: ${setsToSave.length} sets ready to sync!`);
+        return;
+      }
+      setLoading(true, 'Saving workout...');
+      try {
+        await fetch(apiUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ type: 'workout', clientId, sets: setsToSave })
+        });
+        showToast(`Synced ${setsToSave.length} sets to Sheet!`);
+      } catch (e) {
+        showToast('Error syncing workout');
+      } finally {
+        setLoading(false);
+      }
     }
 
-    // Initialize workout list on load & fetch live data if configured
-    window.addEventListener('DOMContentLoaded', () => {
-      const greetingDateEl = document.getElementById('greeting-date');
-      if (greetingDateEl) {
-        const now = new Date();
-        const dd = String(now.getDate()).padStart(2, '0');
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const yyyy = now.getFullYear();
-        greetingDateEl.textContent = `${getTodayDayName()}, ${dd}-${mm}-${yyyy}`;
+    async function submitDailyLog() {
+      const payload = {
+        type: 'daily_log',
+        clientId,
+        bodyweight: document.getElementById('daily-bw').value,
+        steps: document.getElementById('daily-steps').value,
+        hydration: document.getElementById('daily-hydration').value,
+        sleep: document.getElementById('daily-sleep').value,
+        stress: document.getElementById('daily-stress').value,
+        notes: document.getElementById('daily-notes').value
+      };
+      if (!apiUrl) {
+        showToast('Demo: Daily log saved!');
+        return;
       }
-      registerPWA();
-      applyHeaderVisibility();
-      applyCachedClientData();
-      renderWeeklySplit();
-      renderTodaySessionCard();
-      renderExercises();
-      if (SHEET_API_URL) {
-        fetchLiveClientData();
+      setLoading(true, 'Saving daily log...');
+      try {
+        await fetch(apiUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+        showToast('Daily log saved!');
+      } catch (e) {
+        showToast('Error saving daily log');
+      } finally {
+        setLoading(false);
       }
-    });
+    }
+
+    function handlePhotoSelected(label, input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedPhotos[label] = e.target.result;
+        const st = document.getElementById(`photo-status-${label}`);
+        if (st) {
+          st.textContent = 'Ready ✓';
+          st.className = 'block text-[9px] text-emerald-400 font-bold mt-0.5';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitWeeklyCheckin() {
+      const payload = {
+        type: 'weekly_checkin',
+        clientId,
+        avgBw: document.getElementById('weekly-avg-bw').value,
+        stepAvg: document.getElementById('weekly-step-avg').value,
+        adherence: document.getElementById('weekly-adherence').value,
+        waist: document.getElementById('weekly-waist').value,
+        hips: document.getElementById('weekly-hips').value,
+        thighs: document.getElementById('weekly-thighs').value,
+        arms: document.getElementById('weekly-arms').value,
+        energy: document.getElementById('weekly-energy').value,
+        digestion: document.getElementById('weekly-digestion').value,
+        stress: document.getElementById('weekly-stress').value,
+        wins: document.getElementById('weekly-wins').value,
+        cycleDay: document.getElementById('weekly-cycle-day').value,
+        cycleStatus: document.getElementById('weekly-cycle-status').value,
+        cycleNotes: document.getElementById('weekly-cycle-notes').value,
+        hasPhotos: Object.keys(uploadedPhotos).length > 0,
+        photos: uploadedPhotos
+      };
+      if (!apiUrl) {
+        showToast('Demo: Weekly Check-In submitted!');
+        return;
+      }
+      setLoading(true, 'Submitting check-in...');
+      try {
+        await fetch(apiUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+        uploadedPhotos = {};
+        showToast('Weekly Check-In submitted!');
+      } catch (e) {
+        showToast('Error submitting check-in');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchLiveClientData);
   </script>
 </body>
 </html>
