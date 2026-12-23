@@ -325,6 +325,33 @@
           </div>
         </div>
 
+        <!-- Menstrual Cycle (Female clients only — auto-toggled by client.Sex) -->
+        <div id="wk-cycle-card" class="hidden brand-card p-5 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Menstrual Cycle</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Cycle Day</label>
+              <input id="wk-cycle-day" type="number" min="1" max="60" placeholder="e.g. 14" class="brand-input w-full mt-1 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Status / Phase</label>
+              <select id="wk-cycle-status" class="brand-input w-full mt-1 px-3 py-2 text-sm">
+                <option value="">Select...</option>
+                <option value="Menstruation">Menstruation (On Period)</option>
+                <option value="Follicular">Follicular</option>
+                <option value="Ovulation">Ovulation</option>
+                <option value="Luteal">Luteal (PMS / Pre-Period)</option>
+                <option value="Late / Irregular">Late / Irregular</option>
+                <option value="Not Applicable">N/A</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Cycle Symptoms / Notes</label>
+            <textarea id="wk-cycle-notes" rows="2" placeholder="Bloating, cramps, energy shifts, cravings..." class="brand-input w-full mt-1 px-3 py-2 text-xs"></textarea>
+          </div>
+        </div>
+
         <!-- Biofeedback 1-10 Grid -->
         <div class="brand-card p-5 space-y-4">
           <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Biofeedback (1–10)</h2>
@@ -493,6 +520,7 @@
     const DEFAULT_DATA = {
       client: {
         Name: 'Test Athlete',
+        Sex: 'Female',
         Goal: 'Fat Loss',
         Goal_Date: '',
         TD_Calories: 2000, TD_Protein: 180, TD_Carbs: 175, TD_Fat: 65,
@@ -672,6 +700,12 @@
       document.getElementById('target-steps').textContent = c.Step_Target || '--';
       document.getElementById('target-hydration').textContent = c.Hydration_L ? `${c.Hydration_L}L` : '--';
       setDayMode(currentMacroMode);
+
+      // Show Menstrual Cycle card in Weekly Check-In for female clients only
+      const sexVal = String(c.Sex || '').trim().toLowerCase();
+      const isFemale = sexVal === 'female' || sexVal === 'f';
+      const cycleCard = document.getElementById('wk-cycle-card');
+      if (cycleCard) cycleCard.classList.toggle('hidden', !isFemale);
 
       // Goal countdown
       const cdEl = document.getElementById('pill-countdown');
@@ -1075,6 +1109,9 @@
           hips: document.getElementById('wk-hips').value,
           thighs: document.getElementById('wk-thighs').value,
           arms: document.getElementById('wk-arms').value,
+          cycleDay: document.getElementById('wk-cycle-day')?.value || '',
+          cycleStatus: document.getElementById('wk-cycle-status')?.value || '',
+          cycleNotes: document.getElementById('wk-cycle-notes')?.value.trim() || '',
           overallWeek: wkOverall || '',
           energy: wkEnergy || '',
           digestion: wkDigestion || '',
