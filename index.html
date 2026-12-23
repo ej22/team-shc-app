@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TEAM SHC — Coaching PWA</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#020617" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -45,8 +49,9 @@
           </div>
         </div>
         <div id="client-initials" ondblclick="openApiSettings()" title="Double-tap for Sheet Settings"
-          class="w-11 h-11 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-sm font-black text-emerald-400 cursor-pointer select-none shrink-0 hover:border-emerald-500/50 transition">
-          SH
+          class="w-11 h-11 rounded-2xl bg-black border border-slate-700 flex items-center justify-center overflow-hidden p-1 text-sm font-black text-emerald-400 cursor-pointer select-none shrink-0 hover:border-emerald-500/50 transition">
+          <img src="logo.png" alt="SH Coaching" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <span class="hidden">SH</span>
         </div>
       </div>
 
@@ -408,7 +413,6 @@
   </div>
 
   <script>
-    // Safe localStorage wrappers so sandboxed previews never throw SecurityError
     function safeGet(k, fallback = '') {
       try { return localStorage.getItem(k) || fallback; } catch (e) { return fallback; }
     }
@@ -576,7 +580,7 @@
         `;
       }).join('');
       const scheduledDays = weekDays.filter(d => dayMap[d] && dayMap[d].length > 0);
-      const todayJsIndex = (new Date().getDay() + 6) % 7; // Mon=0..Sun=6
+      const todayJsIndex = (new Date().getDay() + 6) % 7;
       const todayName = weekDays[todayJsIndex];
       let nextDay = todayName;
       if (!dayMap[todayName] || dayMap[todayName].length === 0) {
@@ -588,9 +592,7 @@
           }
         }
       }
-      if (scheduledDays.length > 0) {
-        selectedDay = nextDay;
-      }
+      if (scheduledDays.length > 0) selectedDay = nextDay;
       const todayEl = document.getElementById('dash-today-session');
       if (todayEl) {
         const isToday = nextDay === todayName;
@@ -939,7 +941,6 @@
         if (data.client) {
           const name = String(data.client.Name || clientId);
           document.getElementById('client-greeting').textContent = `Hi, ${name.split(' ')[0]}`;
-          document.getElementById('client-initials').textContent = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'SH';
           document.getElementById('client-goal-pill').textContent = data.client.Goal || 'Coaching';
           const countdownEl = document.getElementById('client-goal-countdown');
           if (countdownEl) {
