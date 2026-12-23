@@ -197,19 +197,36 @@
             <label class="text-[10px] font-bold text-slate-400 uppercase">Steps</label>
             <input id="daily-steps" type="number" placeholder="9500" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
           </div>
-          <div>
+          <div class="col-span-2">
             <label class="text-[10px] font-bold text-slate-400 uppercase">Hydration (L)</label>
             <input id="daily-hydration" type="number" step="0.1" placeholder="3.5" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
           </div>
-          <div>
-            <label class="text-[10px] font-bold text-slate-400 uppercase">Sleep (1–5)</label>
-            <input id="daily-sleep" type="number" min="1" max="5" placeholder="4" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-[10px] font-bold text-slate-400 uppercase">Sleep (1–5)</label>
+          <input id="daily-sleep" type="hidden" value="" />
+          <div class="grid grid-cols-5 gap-1.5" data-rating-group="daily-sleep">
+            <button type="button" onclick="setRating('daily-sleep', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
+            <button type="button" onclick="setRating('daily-sleep', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
+            <button type="button" onclick="setRating('daily-sleep', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
+            <button type="button" onclick="setRating('daily-sleep', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
+            <button type="button" onclick="setRating('daily-sleep', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
           </div>
         </div>
-        <div>
+
+        <div class="space-y-1.5">
           <label class="text-[10px] font-bold text-slate-400 uppercase">Stress (1–5)</label>
-          <input id="daily-stress" type="number" min="1" max="5" placeholder="2" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
+          <input id="daily-stress" type="hidden" value="" />
+          <div class="grid grid-cols-5 gap-1.5" data-rating-group="daily-stress">
+            <button type="button" onclick="setRating('daily-stress', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
+            <button type="button" onclick="setRating('daily-stress', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
+            <button type="button" onclick="setRating('daily-stress', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
+            <button type="button" onclick="setRating('daily-stress', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
+            <button type="button" onclick="setRating('daily-stress', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
+          </div>
         </div>
+
         <div>
           <label class="text-[10px] font-bold text-slate-400 uppercase">Notes</label>
           <textarea id="daily-notes" rows="2" placeholder="Energy, hunger, training notes..." class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none"></textarea>
@@ -242,23 +259,46 @@
           </div>
         </div>
 
-        <!-- Biofeedback -->
+        <!-- Biofeedback (Quick Tap Buttons) -->
         <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
           <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Biofeedback</h2>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Energy (1-5)</label>
-              <input id="wk-energy" type="number" min="1" max="5" placeholder="4" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white outline-none" />
-            </div>
-            <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Digestion</label>
-              <input id="wk-digestion" type="number" min="1" max="5" placeholder="4" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white outline-none" />
-            </div>
-            <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Stress (1-5)</label>
-              <input id="wk-stress" type="number" min="1" max="5" placeholder="2" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white outline-none" />
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-slate-400 uppercase">Energy (1–5)</label>
+            <input id="wk-energy" type="hidden" value="" />
+            <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-energy">
+              <button type="button" onclick="setRating('wk-energy', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
+              <button type="button" onclick="setRating('wk-energy', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
+              <button type="button" onclick="setRating('wk-energy', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
+              <button type="button" onclick="setRating('wk-energy', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
+              <button type="button" onclick="setRating('wk-energy', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
             </div>
           </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-slate-400 uppercase">Digestion (1–5)</label>
+            <input id="wk-digestion" type="hidden" value="" />
+            <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-digestion">
+              <button type="button" onclick="setRating('wk-digestion', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
+              <button type="button" onclick="setRating('wk-digestion', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
+              <button type="button" onclick="setRating('wk-digestion', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
+              <button type="button" onclick="setRating('wk-digestion', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
+              <button type="button" onclick="setRating('wk-digestion', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-slate-400 uppercase">Stress (1–5)</label>
+            <input id="wk-stress" type="hidden" value="" />
+            <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-stress">
+              <button type="button" onclick="setRating('wk-stress', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
+              <button type="button" onclick="setRating('wk-stress', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
+              <button type="button" onclick="setRating('wk-stress', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
+              <button type="button" onclick="setRating('wk-stress', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
+              <button type="button" onclick="setRating('wk-stress', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
+            </div>
+          </div>
+
           <div>
             <label class="text-[10px] font-bold text-slate-400 uppercase">Wins &amp; Struggles</label>
             <textarea id="wk-wins" rows="2" placeholder="What went well this week?" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white outline-none"></textarea>
@@ -297,18 +337,21 @@
             <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Progress Photos</h2>
             <a id="last-photos-link" href="#" target="_blank" rel="noopener" class="hidden text-[11px] font-bold text-emerald-400 hover:underline">Last Folder →</a>
           </div>
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <label class="rounded-xl bg-slate-950 border border-dashed border-slate-700 p-2.5 cursor-pointer hover:border-emerald-500/50 transition">
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <label class="rounded-2xl bg-slate-950 border-2 border-dashed border-slate-700 py-5 px-2 min-h-[96px] flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-emerald-500/50 active:scale-[0.98] transition">
               <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelect('front', this)" />
-              <span id="photo-label-front" class="text-[10px] font-bold text-slate-400 block">Front</span>
+              <span class="text-xl leading-none">📷</span>
+              <span id="photo-label-front" class="text-[11px] font-bold text-slate-300 block">Front</span>
             </label>
-            <label class="rounded-xl bg-slate-950 border border-dashed border-slate-700 p-2.5 cursor-pointer hover:border-emerald-500/50 transition">
+            <label class="rounded-2xl bg-slate-950 border-2 border-dashed border-slate-700 py-5 px-2 min-h-[96px] flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-emerald-500/50 active:scale-[0.98] transition">
               <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelect('side', this)" />
-              <span id="photo-label-side" class="text-[10px] font-bold text-slate-400 block">Side</span>
+              <span class="text-xl leading-none">📷</span>
+              <span id="photo-label-side" class="text-[11px] font-bold text-slate-300 block">Side</span>
             </label>
-            <label class="rounded-xl bg-slate-950 border border-dashed border-slate-700 p-2.5 cursor-pointer hover:border-emerald-500/50 transition">
+            <label class="rounded-2xl bg-slate-950 border-2 border-dashed border-slate-700 py-5 px-2 min-h-[96px] flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-emerald-500/50 active:scale-[0.98] transition">
               <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelect('back', this)" />
-              <span id="photo-label-back" class="text-[10px] font-bold text-slate-400 block">Back</span>
+              <span class="text-xl leading-none">📷</span>
+              <span id="photo-label-back" class="text-[11px] font-bold text-slate-300 block">Back</span>
             </label>
           </div>
         </div>
@@ -380,10 +423,10 @@
       RD: { kcal: 1800, pro: 180, carbs: 125, fat: 65 }
     };
     let allPrograms = [
-      { Day: 'Monday', Session_Name: 'Upper Body A', Order: 'A1', Category: 'Chest', Exercise_Name: 'Incline DB Press', Target_Sets: 3, Target_Reps: '8-10', Unit: 'reps', Default_Weight: '24', Coach_Notes: '2s pause at bottom' },
-      { Day: 'Tuesday', Session_Name: 'Lower Body & Core', Order: 'A1', Category: 'Quad', Exercise_Name: 'Goblet Squat', Target_Sets: 3, Target_Reps: '10-12', Unit: 'reps', Default_Weight: '20', Coach_Notes: 'Control the descent' },
-      { Day: 'Tuesday', Session_Name: 'Cardio', Order: 'C', Category: 'Cardio', Exercise_Name: 'Stairmaster', Target_Sets: 1, Target_Reps: '25', Unit: 'mins', Default_Weight: '', Coach_Notes: 'Steady Zone 2 pace' },
-      { Day: 'Wednesday', Session_Name: 'Cardio', Order: 'C', Category: 'Cardio', Exercise_Name: 'Incline Treadmill Walk', Target_Sets: 1, Target_Reps: '30', Unit: 'mins', Default_Weight: '', Coach_Notes: '10% incline' }
+      { Day: 'Monday', Session_Name: 'Upper Body A', Order: 'A1', Category: 'Chest', Exercise_Name: 'Incline DB Press', Target_Sets: 3, Target_Reps: '8-10', Unit: 'reps', Default_Weight: '24', Demo_Video_URL: '', Coach_Notes: '2s pause at bottom' },
+      { Day: 'Tuesday', Session_Name: 'Lower Body & Core', Order: 'A1', Category: 'Quad', Exercise_Name: 'Goblet Squat', Target_Sets: 3, Target_Reps: '10-12', Unit: 'reps', Default_Weight: '20', Demo_Video_URL: '', Coach_Notes: 'Control the descent' },
+      { Day: 'Tuesday', Session_Name: 'Cardio', Order: 'C', Category: 'Cardio', Exercise_Name: 'Stairmaster', Target_Sets: 1, Target_Reps: '25', Unit: 'mins', Default_Weight: '', Demo_Video_URL: '', Coach_Notes: 'Steady Zone 2 pace' },
+      { Day: 'Wednesday', Session_Name: 'Cardio', Order: 'C', Category: 'Cardio', Exercise_Name: 'Incline Treadmill Walk', Target_Sets: 1, Target_Reps: '30', Unit: 'mins', Default_Weight: '', Demo_Video_URL: '', Coach_Notes: '10% incline' }
     ];
     let supplementsList = [
       { Supplement_Name: 'Creatine Monohydrate', Dosage: '5g', Times_Per_Day: '1x daily', When_To_Take: 'Any time', Product_URL: '', Notes: 'Mix with water or shake' },
@@ -414,6 +457,22 @@
       const txt = document.getElementById('app-loader-text');
       if (txt) txt.textContent = text;
       if (el) el.classList.toggle('hidden', !show);
+    }
+
+    function setRating(inputId, value) {
+      const input = document.getElementById(inputId);
+      if (input) input.value = String(value);
+      const group = document.querySelector(`[data-rating-group="${inputId}"]`);
+      if (!group) return;
+      group.querySelectorAll('button').forEach((btn, idx) => {
+        const active = (idx + 1) === value;
+        btn.classList.toggle('bg-emerald-500', active);
+        btn.classList.toggle('text-slate-950', active);
+        btn.classList.toggle('border-emerald-400', active);
+        btn.classList.toggle('bg-slate-950', !active);
+        btn.classList.toggle('text-slate-300', !active);
+        btn.classList.toggle('border-slate-800', !active);
+      });
     }
 
     function switchTab(tab) {
@@ -521,7 +580,6 @@
       const todayName = weekDays[todayJsIndex];
       let nextDay = todayName;
       if (!dayMap[todayName] || dayMap[todayName].length === 0) {
-        // Find the next upcoming scheduled day starting from tomorrow
         for (let offset = 1; offset <= 7; offset++) {
           const candidate = weekDays[(todayJsIndex + offset) % 7];
           if (dayMap[candidate] && dayMap[candidate].length > 0) {
@@ -616,6 +674,23 @@
       renderExercises();
     }
 
+    function getBestSetLabel(exKey) {
+      const prevMap = lastExerciseLogs[exKey];
+      if (!prevMap) return '';
+      let bestW = -1, bestR = -1;
+      Object.values(prevMap).forEach(st => {
+        const w = Number(st.weight);
+        const r = Number(st.reps);
+        if (!isNaN(w) && w > 0) {
+          if (w > bestW || (w === bestW && !isNaN(r) && r > bestR)) {
+            bestW = w;
+            bestR = !isNaN(r) ? r : 0;
+          }
+        }
+      });
+      return bestW > 0 ? `Best: ${bestW}kg × ${bestR || '-'}` : '';
+    }
+
     function loadExercisesForDay(day) {
       const rows = allPrograms.filter(p => String(p.Day || '').trim() === day);
       exercises = rows.map((p, idx) => {
@@ -631,6 +706,8 @@
           name: exName,
           targetReps: String(p.Target_Reps || ''),
           unit: String(p.Unit || ''),
+          demoUrl: String(p.Demo_Video_URL || '').trim(),
+          bestLabel: getBestSetLabel(exKey),
           notes: String(p.Coach_Notes || ''),
           sets: Array.from({ length: setCount }, (_, sIdx) => {
             const setNum = sIdx + 1;
@@ -694,6 +771,9 @@
       if (!list) return;
       list.innerHTML = exercises.map(ex => {
         const isCardio = /cardio|hiit/i.test(`${ex.category} ${ex.sessionName}`) || /min/i.test(String(ex.unit || ''));
+        const demoBtn = ex.demoUrl
+          ? `<a href="${ex.demoUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 shrink-0">▶ DEMO</a>`
+          : '';
         if (isCardio) {
           const isDone = Boolean(ex.sets[0] && ex.sets[0].done);
           return `
@@ -706,7 +786,10 @@
                   </div>
                   <p class="text-[11px] text-slate-400 mt-0.5">${ex.targetReps} ${ex.unit || ''}</p>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${isDone ? 'Done' : 'Cardio'}</span>
+                <div class="flex items-center gap-1.5">
+                  ${demoBtn}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${isDone ? 'Done' : 'Cardio'}</span>
+                </div>
               </div>
               ${ex.notes ? `<div class="rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2 text-[11px] text-amber-300"><strong class="text-amber-400">Coach Note:</strong> ${ex.notes}</div>` : ''}
               <button type="button" onclick="toggleCardioDone('${ex.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${isDone ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'}">
@@ -718,15 +801,20 @@
         const doneCount = ex.sets.filter(s => s.done).length;
         return `
           <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   ${ex.order ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-black">${ex.order}</span>` : ''}
                   <h3 class="text-sm font-extrabold text-white">${ex.name}</h3>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">${ex.sets.length} sets × ${ex.targetReps} ${ex.unit || ''}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">
+                  ${ex.sets.length} sets × ${ex.targetReps} ${ex.unit || ''}${ex.bestLabel ? ` • <span class="text-emerald-400 font-bold">${ex.bestLabel}</span>` : ''}
+                </p>
               </div>
-              <span class="text-[11px] font-bold text-slate-400">${doneCount}/${ex.sets.length}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                ${demoBtn}
+                <span class="text-[11px] font-bold text-slate-400">${doneCount}/${ex.sets.length}</span>
+              </div>
             </div>
             ${ex.notes ? `<div class="rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2 text-[11px] text-amber-300"><strong class="text-amber-400">Coach Note:</strong> ${ex.notes}</div>` : ''}
             <div class="space-y-2">
