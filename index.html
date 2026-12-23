@@ -47,6 +47,8 @@
             <span id="client-goal-countdown" class="hidden px-2 py-0.5 rounded-full bg-[#fbe116]/15 border border-[#fbe116]/30 text-[10px] font-bold text-[#fbe116]"></span>
             <span id="client-streak-badge" class="hidden px-2 py-0.5 rounded-full bg-[#f27e00]/15 border border-[#f27e00]/30 text-[10px] font-bold text-[#f27e00]">🔥 0-day streak</span>
           </div>
+          <!-- Additional Key Dates Countdown Cards -->
+          <div id="key-dates-list" class="hidden mt-2 flex flex-wrap gap-1.5"></div>
         </div>
         <div id="client-initials" ondblclick="openApiSettings()" title="Double-tap for Sheet Settings"
           class="w-11 h-11 rounded-2xl bg-black border border-zinc-800 flex items-center justify-center overflow-hidden p-1 text-sm font-black text-[#f27e00] cursor-pointer select-none shrink-0 hover:border-[#f27e00]/60 transition">
@@ -170,6 +172,20 @@
         </button>
       </div>
 
+      <!-- WORKOUT SAVED CONFIRMATION CARD -->
+      <div id="wk-panel-saved" class="hidden rounded-2xl bg-zinc-950 border border-[#f27e00]/50 p-6 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-[#f27e00]/15 border border-[#f27e00]/40 text-[#f27e00] flex items-center justify-center text-xl font-black mx-auto">✓</div>
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-widest text-[#fbe116]">Workout Saved</p>
+          <h3 id="wk-saved-title" class="text-lg font-black text-[#fefefe] mt-0.5">Session Synced</h3>
+          <p id="wk-saved-summary" class="text-xs text-zinc-400 mt-1">Great work — sets logged to your sheet.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="closeWorkoutSaved('dashboard')" class="py-2.5 rounded-xl bg-[#f27e00] text-black text-xs font-black transition">Back to Today</button>
+          <button type="button" onclick="closeWorkoutSaved('workout')" class="py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-[#fefefe] text-xs font-bold transition">Another Workout</button>
+        </div>
+      </div>
+
       <!-- LOGBOOK HISTORY PANEL -->
       <div id="wk-panel-history" class="hidden space-y-3">
         <div id="workout-history-list" class="space-y-3">
@@ -192,7 +208,13 @@
 
       <!-- DAILY LOG PANEL -->
       <form id="ci-panel-daily" onsubmit="submitDailyLog(event)" class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
-        <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Daily Log</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Daily Log</h2>
+          <div class="flex bg-black p-0.5 rounded-lg border border-zinc-800">
+            <button type="button" id="btn-dl-today" onclick="setDailyLogDate('today')" class="px-2.5 py-1 rounded-md text-[10px] font-black bg-[#f27e00] text-black transition">Today</button>
+            <button type="button" id="btn-dl-yesterday" onclick="setDailyLogDate('yesterday')" class="px-2.5 py-1 rounded-md text-[10px] font-black text-zinc-400 transition">Yesterday</button>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="text-[10px] font-bold text-zinc-400 uppercase">Bodyweight (kg)</label>
@@ -202,14 +224,19 @@
             <label class="text-[10px] font-bold text-zinc-400 uppercase">Steps</label>
             <input id="daily-steps" type="number" placeholder="9500" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
           </div>
-          <div class="col-span-2">
+          <div>
             <label class="text-[10px] font-bold text-zinc-400 uppercase">Hydration (L)</label>
             <input id="daily-hydration" type="number" step="0.1" placeholder="3.5" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Trained Today?</label>
+            <input id="daily-trained" type="hidden" value="false" />
+            <button type="button" id="btn-daily-trained" onclick="toggleDailyTrained()" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs font-bold text-zinc-300 transition">Tap if done</button>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <label class="text-[10px] font-bold text-zinc-400 uppercase">Sleep (1–5)</label>
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Sleep (1–10)</label>
           <input id="daily-sleep" type="hidden" value="" />
           <div class="grid grid-cols-5 gap-1.5" data-rating-group="daily-sleep">
             <button type="button" onclick="setRating('daily-sleep', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
@@ -217,11 +244,16 @@
             <button type="button" onclick="setRating('daily-sleep', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
             <button type="button" onclick="setRating('daily-sleep', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
             <button type="button" onclick="setRating('daily-sleep', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
+            <button type="button" onclick="setRating('daily-sleep', 6)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">6</button>
+            <button type="button" onclick="setRating('daily-sleep', 7)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">7</button>
+            <button type="button" onclick="setRating('daily-sleep', 8)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">8</button>
+            <button type="button" onclick="setRating('daily-sleep', 9)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">9</button>
+            <button type="button" onclick="setRating('daily-sleep', 10)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">10</button>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <label class="text-[10px] font-bold text-zinc-400 uppercase">Stress (1–5)</label>
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Stress (1–10)</label>
           <input id="daily-stress" type="hidden" value="" />
           <div class="grid grid-cols-5 gap-1.5" data-rating-group="daily-stress">
             <button type="button" onclick="setRating('daily-stress', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
@@ -229,6 +261,11 @@
             <button type="button" onclick="setRating('daily-stress', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
             <button type="button" onclick="setRating('daily-stress', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
             <button type="button" onclick="setRating('daily-stress', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
+            <button type="button" onclick="setRating('daily-stress', 6)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">6</button>
+            <button type="button" onclick="setRating('daily-stress', 7)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">7</button>
+            <button type="button" onclick="setRating('daily-stress', 8)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">8</button>
+            <button type="button" onclick="setRating('daily-stress', 9)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">9</button>
+            <button type="button" onclick="setRating('daily-stress', 10)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">10</button>
           </div>
         </div>
 
@@ -240,36 +277,54 @@
       </form>
 
       <!-- WEEKLY CHECK-IN PANEL -->
-      <form id="ci-panel-weekly" onsubmit="submitWeeklyCheckIn(event)" class="hidden space-y-3">
+      <form id="ci-panel-weekly" onsubmit="submitWeeklyCheckIn(event)" class="hidden space-y-4">
+
         <!-- Measurements -->
         <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
           <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Measurements (cm)</h2>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="text-[10px] font-bold text-zinc-400 uppercase">Waist</label>
-              <input id="wk-waist" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Waist (cm)</label>
+              <input id="wk-waist" type="number" step="0.1" placeholder="84" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
             </div>
             <div>
-              <label class="text-[10px] font-bold text-zinc-400 uppercase">Hips</label>
-              <input id="wk-hips" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Hips (cm)</label>
+              <input id="wk-hips" type="number" step="0.1" placeholder="96" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
             </div>
             <div>
-              <label class="text-[10px] font-bold text-zinc-400 uppercase">Thighs</label>
-              <input id="wk-thighs" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Thighs (cm)</label>
+              <input id="wk-thighs" type="number" step="0.1" placeholder="58" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
             </div>
             <div>
-              <label class="text-[10px] font-bold text-zinc-400 uppercase">Arms</label>
-              <input id="wk-arms" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Arms (cm)</label>
+              <input id="wk-arms" type="number" step="0.1" placeholder="38" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
             </div>
           </div>
         </div>
 
-        <!-- Biofeedback (Quick Tap Buttons) -->
+        <!-- Biofeedback (Quick Tap Buttons 1–10) -->
         <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
           <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Biofeedback</h2>
 
           <div class="space-y-1.5">
-            <label class="text-[10px] font-bold text-zinc-400 uppercase">Energy (1–5)</label>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">How was your week overall? (1–10)</label>
+            <input id="wk-overall" type="hidden" value="" />
+            <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-overall">
+              <button type="button" onclick="setRating('wk-overall', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
+              <button type="button" onclick="setRating('wk-overall', 2)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">2</button>
+              <button type="button" onclick="setRating('wk-overall', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
+              <button type="button" onclick="setRating('wk-overall', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
+              <button type="button" onclick="setRating('wk-overall', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
+              <button type="button" onclick="setRating('wk-overall', 6)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">6</button>
+              <button type="button" onclick="setRating('wk-overall', 7)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">7</button>
+              <button type="button" onclick="setRating('wk-overall', 8)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">8</button>
+              <button type="button" onclick="setRating('wk-overall', 9)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">9</button>
+              <button type="button" onclick="setRating('wk-overall', 10)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">10</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Energy (1–10)</label>
             <input id="wk-energy" type="hidden" value="" />
             <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-energy">
               <button type="button" onclick="setRating('wk-energy', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
@@ -277,11 +332,16 @@
               <button type="button" onclick="setRating('wk-energy', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
               <button type="button" onclick="setRating('wk-energy', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
               <button type="button" onclick="setRating('wk-energy', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
+              <button type="button" onclick="setRating('wk-energy', 6)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">6</button>
+              <button type="button" onclick="setRating('wk-energy', 7)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">7</button>
+              <button type="button" onclick="setRating('wk-energy', 8)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">8</button>
+              <button type="button" onclick="setRating('wk-energy', 9)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">9</button>
+              <button type="button" onclick="setRating('wk-energy', 10)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">10</button>
             </div>
           </div>
 
           <div class="space-y-1.5">
-            <label class="text-[10px] font-bold text-zinc-400 uppercase">Digestion (1–5)</label>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Digestion (1–10)</label>
             <input id="wk-digestion" type="hidden" value="" />
             <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-digestion">
               <button type="button" onclick="setRating('wk-digestion', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
@@ -289,11 +349,33 @@
               <button type="button" onclick="setRating('wk-digestion', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
               <button type="button" onclick="setRating('wk-digestion', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
               <button type="button" onclick="setRating('wk-digestion', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
+              <button type="button" onclick="setRating('wk-digestion', 6)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">6</button>
+              <button type="button" onclick="setRating('wk-digestion', 7)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">7</button>
+              <button type="button" onclick="setRating('wk-digestion', 8)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">8</button>
+              <button type="button" onclick="setRating('wk-digestion', 9)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">9</button>
+              <button type="button" onclick="setRating('wk-digestion', 10)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">10</button>
             </div>
           </div>
 
           <div class="space-y-1.5">
-            <label class="text-[10px] font-bold text-zinc-400 uppercase">Stress (1–5)</label>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Hunger (1–10)</label>
+            <input id="wk-hunger" type="hidden" value="" />
+            <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-hunger">
+              <button type="button" onclick="setRating('wk-hunger', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
+              <button type="button" onclick="setRating('wk-hunger', 2)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">2</button>
+              <button type="button" onclick="setRating('wk-hunger', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
+              <button type="button" onclick="setRating('wk-hunger', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
+              <button type="button" onclick="setRating('wk-hunger', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
+              <button type="button" onclick="setRating('wk-hunger', 6)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">6</button>
+              <button type="button" onclick="setRating('wk-hunger', 7)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">7</button>
+              <button type="button" onclick="setRating('wk-hunger', 8)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">8</button>
+              <button type="button" onclick="setRating('wk-hunger', 9)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">9</button>
+              <button type="button" onclick="setRating('wk-hunger', 10)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">10</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Stress (1–10)</label>
             <input id="wk-stress" type="hidden" value="" />
             <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-stress">
               <button type="button" onclick="setRating('wk-stress', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
@@ -301,12 +383,39 @@
               <button type="button" onclick="setRating('wk-stress', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
               <button type="button" onclick="setRating('wk-stress', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
               <button type="button" onclick="setRating('wk-stress', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
+              <button type="button" onclick="setRating('wk-stress', 6)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">6</button>
+              <button type="button" onclick="setRating('wk-stress', 7)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">7</button>
+              <button type="button" onclick="setRating('wk-stress', 8)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">8</button>
+              <button type="button" onclick="setRating('wk-stress', 9)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">9</button>
+              <button type="button" onclick="setRating('wk-stress', 10)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">10</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Training: up, same or down?</label>
+            <input id="wk-training-trend" type="hidden" value="" />
+            <div class="grid grid-cols-3 gap-1.5" data-trend-group="wk-training-trend">
+              <button type="button" onclick="setTrainingTrend('Up')" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">Up</button>
+              <button type="button" onclick="setTrainingTrend('Same')" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">Same</button>
+              <button type="button" onclick="setTrainingTrend('Down')" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">Down</button>
             </div>
           </div>
 
           <div>
             <label class="text-[10px] font-bold text-zinc-400 uppercase">Wins &amp; Struggles</label>
             <textarea id="wk-wins" rows="2" placeholder="What went well this week?" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none"></textarea>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Goals for the following week</label>
+            <textarea id="wk-next-goals" rows="2" placeholder="What are you focusing on next week?" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none"></textarea>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Anything more I can do for you as your coach?</label>
+            <textarea id="wk-coach-support" rows="2" placeholder="Let me know how I can support you better..." class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none"></textarea>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Anything you are unsure of?</label>
+            <textarea id="wk-questions" rows="2" placeholder="Questions about exercises, food, schedule..." class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none"></textarea>
           </div>
         </div>
 
@@ -446,6 +555,86 @@
     let selectedPhotos = {};
     let restTimerInterval = null;
     let restSecondsLeft = 90;
+    let dailyLogDateMode = 'today';
+    let keyDatesList = [];
+    let latestDailyLogData = null;
+
+    function formatDateDMY(dateObj) {
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const y = dateObj.getFullYear();
+      return `${d}-${m}-${y}`;
+    }
+
+    function setDailyLogDate(mode) {
+      dailyLogDateMode = mode;
+      const isToday = mode === 'today';
+      document.getElementById('btn-dl-today')?.classList.toggle('bg-[#f27e00]', isToday);
+      document.getElementById('btn-dl-today')?.classList.toggle('text-black', isToday);
+      document.getElementById('btn-dl-today')?.classList.toggle('text-zinc-400', !isToday);
+      document.getElementById('btn-dl-yesterday')?.classList.toggle('bg-[#f27e00]', !isToday);
+      document.getElementById('btn-dl-yesterday')?.classList.toggle('text-black', !isToday);
+      document.getElementById('btn-dl-yesterday')?.classList.toggle('text-zinc-400', isToday);
+    }
+
+    function toggleDailyTrained() {
+      const input = document.getElementById('daily-trained');
+      const btn = document.getElementById('btn-daily-trained');
+      const nowDone = input.value !== 'true';
+      input.value = nowDone ? 'true' : 'false';
+      btn.textContent = nowDone ? '✓ Done' : 'Tap if done';
+      btn.classList.toggle('bg-[#f27e00]', nowDone);
+      btn.classList.toggle('text-black', nowDone);
+      btn.classList.toggle('border-[#f27e00]', nowDone);
+      btn.classList.toggle('bg-black', !nowDone);
+      btn.classList.toggle('text-zinc-300', !nowDone);
+      btn.classList.toggle('border-zinc-800', !nowDone);
+    }
+
+    function setTrainingTrend(val) {
+      const input = document.getElementById('wk-training-trend');
+      if (input) input.value = val;
+      const group = document.querySelector('[data-trend-group="wk-training-trend"]');
+      if (!group) return;
+      group.querySelectorAll('button').forEach(btn => {
+        const active = btn.textContent.trim() === val;
+        btn.classList.toggle('bg-[#f27e00]', active);
+        btn.classList.toggle('text-black', active);
+        btn.classList.toggle('border-[#f27e00]', active);
+        btn.classList.toggle('bg-black', !active);
+        btn.classList.toggle('text-zinc-300', !active);
+        btn.classList.toggle('border-zinc-800', !active);
+      });
+    }
+
+    function renderKeyDates() {
+      const el = document.getElementById('key-dates-list');
+      if (!el) return;
+      if (!Array.isArray(keyDatesList) || keyDatesList.length === 0) {
+        el.classList.add('hidden');
+        return;
+      }
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      el.innerHTML = keyDatesList.map(k => {
+        const target = new Date(k.Date);
+        let label = k.Date || '';
+        if (!isNaN(target.getTime())) {
+          target.setHours(0, 0, 0, 0);
+          const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+          label = diff > 0 ? (diff >= 14 ? `${Math.floor(diff / 7)}w ${diff % 7}d` : `${diff}d`) : (diff === 0 ? 'Today!' : 'Done');
+        }
+        return `<span class="px-2 py-0.5 rounded-full bg-zinc-950 border border-[#fbe116]/30 text-[10px] font-bold text-[#fbe116]">${k.Title}: <span class="text-[#fefefe]">${label}</span></span>`;
+      }).join('');
+      el.classList.remove('hidden');
+    }
+
+    function closeWorkoutSaved(targetTab) {
+      document.getElementById('wk-panel-saved')?.classList.add('hidden');
+      document.getElementById('wk-panel-today')?.classList.remove('hidden');
+      if (targetTab === 'dashboard') switchTab('dashboard');
+      else setWorkoutMode('today');
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -510,6 +699,7 @@
     }
 
     function setWorkoutMode(mode) {
+      document.getElementById('wk-panel-saved')?.classList.add('hidden');
       document.getElementById('wk-panel-today')?.classList.toggle('hidden', mode !== 'today');
       document.getElementById('wk-panel-history')?.classList.toggle('hidden', mode !== 'history');
       document.getElementById('btn-wk-today')?.classList.toggle('bg-[#f27e00]', mode === 'today');
@@ -718,6 +908,7 @@
               setNumber: setNum,
               weight: p.Default_Weight !== undefined && p.Default_Weight !== '' ? String(p.Default_Weight) : '',
               reps: '',
+              rpe: '',
               prevWeight: prev ? prev.weight : '',
               prevReps: prev ? prev.reps : '',
               done: false,
@@ -820,20 +1011,23 @@
             </div>
             ${ex.notes ? `<div class="rounded-xl bg-black border border-zinc-800 px-3 py-2 text-[11px] text-[#fbe116]"><strong class="text-[#f27e00]">Coach Note:</strong> ${ex.notes}</div>` : ''}
             <div class="space-y-2">
-              <div class="grid grid-cols-12 gap-2 text-[9px] font-bold uppercase tracking-wider text-zinc-500 px-1">
+              <div class="grid grid-cols-12 gap-1.5 text-[9px] font-bold uppercase tracking-wider text-zinc-500 px-1">
                 <span class="col-span-2">Set</span>
-                <span class="col-span-4">Weight (kg)</span>
-                <span class="col-span-4">Reps</span>
+                <span class="col-span-3">Weight</span>
+                <span class="col-span-3">Reps</span>
+                <span class="col-span-2 text-center">RPE</span>
                 <span class="col-span-2 text-right">Done</span>
               </div>
               ${ex.sets.map((s, sIdx) => `
                 <div class="rounded-xl bg-black border ${s.done ? 'border-[#f27e00]/60' : 'border-zinc-800'} p-2 space-y-1">
-                  <div class="grid grid-cols-12 gap-2 items-center">
+                  <div class="grid grid-cols-12 gap-1.5 items-center">
                     <span class="col-span-2 text-xs font-black text-zinc-300">#${s.setNumber}</span>
                     <input type="number" step="0.5" value="${s.weight}" placeholder="kg" oninput="updateSetField('${ex.id}', ${sIdx}, 'weight', this.value)"
-                      class="col-span-4 rounded-lg bg-zinc-950 border border-zinc-700 px-2 py-1.5 text-xs text-[#fefefe] text-center outline-none focus:border-[#f27e00]" />
+                      class="col-span-3 rounded-lg bg-zinc-950 border border-zinc-700 px-1.5 py-1.5 text-xs text-[#fefefe] text-center outline-none focus:border-[#f27e00]" />
                     <input type="number" value="${s.reps}" placeholder="reps" oninput="updateSetField('${ex.id}', ${sIdx}, 'reps', this.value)"
-                      class="col-span-4 rounded-lg bg-zinc-950 border border-zinc-700 px-2 py-1.5 text-xs text-[#fefefe] text-center outline-none focus:border-[#f27e00]" />
+                      class="col-span-3 rounded-lg bg-zinc-950 border border-zinc-700 px-1.5 py-1.5 text-xs text-[#fefefe] text-center outline-none focus:border-[#f27e00]" />
+                    <input type="number" step="0.5" min="1" max="10" value="${s.rpe || ''}" placeholder="-" oninput="updateSetField('${ex.id}', ${sIdx}, 'rpe', this.value)"
+                      class="col-span-2 rounded-lg bg-zinc-950 border border-zinc-700 px-1 py-1.5 text-xs text-[#fbe116] text-center outline-none focus:border-[#f27e00]" />
                     <div class="col-span-2 flex justify-end">
                       <button type="button" onclick="toggleSetDone('${ex.id}', ${sIdx})"
                         class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black transition ${s.done ? 'bg-[#f27e00] text-black' : 'bg-zinc-900 text-zinc-400 border border-zinc-700'}">✓</button>
@@ -1003,6 +1197,16 @@
         }
         if (Array.isArray(data.programs) && data.programs.length > 0) allPrograms = data.programs;
         if (Array.isArray(data.supplements)) supplementsList = data.supplements;
+        if (Array.isArray(data.keyDates)) keyDatesList = data.keyDates;
+        if (data.latestDailyLog) {
+          latestDailyLogData = data.latestDailyLog;
+          const bwEl = document.getElementById('daily-bw');
+          const stEl = document.getElementById('daily-steps');
+          const hyEl = document.getElementById('daily-hydration');
+          if (bwEl && latestDailyLogData.Bodyweight_kg) { bwEl.value = latestDailyLogData.Bodyweight_kg; bwEl.classList.add('border-[#f27e00]/50'); }
+          if (stEl && latestDailyLogData.Steps) { stEl.value = latestDailyLogData.Steps; stEl.classList.add('border-[#f27e00]/50'); }
+          if (hyEl && latestDailyLogData.Hydration_L) { hyEl.value = latestDailyLogData.Hydration_L; hyEl.classList.add('border-[#f27e00]/50'); }
+        }
         if (data.lastLogs) lastExerciseLogs = data.lastLogs;
         if (Array.isArray(data.workoutHistory)) workoutHistory = data.workoutHistory;
         if (Array.isArray(data.progressSeries)) progressSeries = data.progressSeries;
@@ -1012,6 +1216,7 @@
         clearTimeout(timeoutId);
         setLoading(false);
         renderWeeklySplit();
+        renderKeyDates();
         renderSupplements();
         renderDayTabs();
         loadExercisesForDay(selectedDay);
@@ -1032,6 +1237,7 @@
               setNumber: s.setNumber,
               weight: s.weight,
               reps: s.reps || ex.targetReps,
+              rpe: s.rpe || '',
               completed: true
             });
           }
@@ -1042,7 +1248,10 @@
         return;
       }
       if (!apiUrl) {
-        showToast(`Logged ${sets.length} sets (Demo Mode)`);
+        document.getElementById('wk-saved-title').textContent = `${sets[0].sessionName} Saved`;
+        document.getElementById('wk-saved-summary').textContent = `${sets.length} sets logged (Demo Mode).`;
+        document.getElementById('wk-panel-today')?.classList.add('hidden');
+        document.getElementById('wk-panel-saved')?.classList.remove('hidden');
         return;
       }
       setLoading(true, 'Syncing workout...');
@@ -1051,7 +1260,10 @@
           method: 'POST',
           body: JSON.stringify({ type: 'workout', clientId, sets })
         });
-        showToast(`Synced ${sets.length} sets to Sheet!`);
+        document.getElementById('wk-saved-title').textContent = `${sets[0].sessionName} Saved`;
+        document.getElementById('wk-saved-summary').textContent = `${sets.length} sets logged to your sheet — great work!`;
+        document.getElementById('wk-panel-today')?.classList.add('hidden');
+        document.getElementById('wk-panel-saved')?.classList.remove('hidden');
         fetchLiveClientData();
       } catch (e) {
         showToast('Failed to sync workout');
@@ -1062,21 +1274,26 @@
 
     async function submitDailyLog(e) {
       e.preventDefault();
+      const d = new Date();
+      if (dailyLogDateMode === 'yesterday') d.setDate(d.getDate() - 1);
+      const targetDate = formatDateDMY(d);
       const payload = {
         type: 'daily_log',
         clientId,
+        date: targetDate,
         bodyweight: document.getElementById('daily-bw').value,
         steps: document.getElementById('daily-steps').value,
         hydration: document.getElementById('daily-hydration').value,
         sleep: document.getElementById('daily-sleep').value,
         stress: document.getElementById('daily-stress').value,
+        trained: document.getElementById('daily-trained').value === 'true',
         notes: document.getElementById('daily-notes').value
       };
-      if (!apiUrl) { showToast('Daily log saved (Demo Mode)'); return; }
+      if (!apiUrl) { showToast(`Daily log saved for ${targetDate} (Demo Mode)`); return; }
       setLoading(true, 'Saving daily log...');
       try {
         await fetch(apiUrl, { method: 'POST', body: JSON.stringify(payload) });
-        showToast('Daily log saved!');
+        showToast(`Daily log saved for ${targetDate}!`);
         fetchLiveClientData();
       } catch (err) {
         showToast('Failed to save daily log');
@@ -1097,10 +1314,16 @@
         hips: document.getElementById('wk-hips').value,
         thighs: document.getElementById('wk-thighs').value,
         arms: document.getElementById('wk-arms').value,
+        overallWeek: document.getElementById('wk-overall').value,
         energy: document.getElementById('wk-energy').value,
         digestion: document.getElementById('wk-digestion').value,
+        hunger: document.getElementById('wk-hunger').value,
         stress: document.getElementById('wk-stress').value,
+        trainingTrend: document.getElementById('wk-training-trend').value,
         wins: document.getElementById('wk-wins').value,
+        nextWeekGoals: document.getElementById('wk-next-goals').value,
+        coachSupport: document.getElementById('wk-coach-support').value,
+        questionsOrUnsure: document.getElementById('wk-questions').value,
         cycleDay: document.getElementById('weekly-cycle-day').value,
         cycleStatus: document.getElementById('weekly-cycle-status').value,
         cycleNotes: document.getElementById('weekly-cycle-notes').value,
