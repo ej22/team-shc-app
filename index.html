@@ -573,6 +573,13 @@
       return `${d}-${m}-${y}`;
     }
 
+    function formatDateYMD(dateObj) {
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const y = dateObj.getFullYear();
+      return `${y}-${m}-${d}`;
+    }
+
     function getApiConfig() {
       return {
         url: localStorage.getItem('shc_api_url') || '',
@@ -990,8 +997,10 @@
 
       const d = new Date();
       if (!isToday) d.setDate(d.getDate() - 1);
-      const key = formatDateDMY(d);
-      const row = (appData.dailyLogsByDate && appData.dailyLogsByDate[key]) || null;
+      const keyDMY = formatDateDMY(d);
+      const keyYMD = formatDateYMD(d);
+      const map = appData.dailyLogsByDate || {};
+      const row = map[keyDMY] || map[keyYMD] || null;
 
       const setField = (id, val) => {
         const el = document.getElementById(id);
@@ -1066,17 +1075,32 @@
       const btn = document.getElementById('btn-save-daily');
       btn.disabled = true; btn.textContent = 'Saving...';
       try {
+        const bw = document.getElementById('dl-bw').value;
+        const steps = document.getElementById('dl-steps').value;
+        const water = document.getElementById('dl-water').value;
+        const notes = document.getElementById('dl-notes').value.trim();
         await postPayload({
           type: 'daily_log',
           date: dateStr,
-          bodyweight: document.getElementById('dl-bw').value,
-          steps: document.getElementById('dl-steps').value,
-          hydration: document.getElementById('dl-water').value,
+          bodyweight: bw,
+          steps: steps,
+          hydration: water,
           sleep: dlSleep || '',
           stress: dlStress || '',
-          notes: document.getElementById('dl-notes').value.trim(),
+          notes: notes,
           trained: dailyTrained
         });
+        if (!appData.dailyLogsByDate) appData.dailyLogsByDate = {};
+        appData.dailyLogsByDate[dateStr] = {
+          Date: dateStr,
+          Bodyweight_kg: bw,
+          Steps: steps,
+          Hydration_L: water,
+          Sleep_1_to_5: dlSleep || '',
+          Stress_1_to_5: dlStress || '',
+          Client_Notes: notes,
+          Trained: dailyTrained
+        };
         showToast(`Saved for ${dailyDateMode === 'today' ? 'Today' : 'Yesterday'}!`);
       } catch (err) {
         showToast('Failed to save daily log');
