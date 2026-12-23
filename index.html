@@ -40,6 +40,7 @@
           <h1 id="client-greeting" class="text-xl font-black text-white truncate">Welcome Back</h1>
           <div class="flex items-center gap-2 mt-1.5 flex-wrap">
             <span id="client-goal-pill" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300">Fat Loss</span>
+            <span id="client-goal-countdown" class="hidden px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-[10px] font-bold text-sky-300"></span>
             <span id="client-streak-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">🔥 0-day streak</span>
           </div>
         </div>
@@ -516,13 +517,27 @@
         `;
       }).join('');
       const scheduledDays = weekDays.filter(d => dayMap[d] && dayMap[d].length > 0);
-      if (scheduledDays.length > 0 && (!dayMap[selectedDay] || dayMap[selectedDay].length === 0)) {
-        selectedDay = scheduledDays[0];
+      const todayJsIndex = (new Date().getDay() + 6) % 7; // Mon=0..Sun=6
+      const todayName = weekDays[todayJsIndex];
+      let nextDay = todayName;
+      if (!dayMap[todayName] || dayMap[todayName].length === 0) {
+        // Find the next upcoming scheduled day starting from tomorrow
+        for (let offset = 1; offset <= 7; offset++) {
+          const candidate = weekDays[(todayJsIndex + offset) % 7];
+          if (dayMap[candidate] && dayMap[candidate].length > 0) {
+            nextDay = candidate;
+            break;
+          }
+        }
+      }
+      if (scheduledDays.length > 0) {
+        selectedDay = nextDay;
       }
       const todayEl = document.getElementById('dash-today-session');
       if (todayEl) {
+        const isToday = nextDay === todayName;
         todayEl.textContent = (dayMap[selectedDay] && dayMap[selectedDay].length > 0)
-          ? dayMap[selectedDay].join(' + ')
+          ? `${dayMap[selectedDay].join(' + ')}${!isToday ? ` (${selectedDay})` : ''}`
           : 'Rest Day';
       }
     }
@@ -825,7 +840,7 @@
       }
       setLoading(true, 'Loading your plan...');
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
       try {
         const resp = await fetch(`${apiUrl}?clientId=${encodeURIComponent(clientId)}`, { signal: controller.signal });
         const text = await resp.text();
@@ -838,6 +853,32 @@
           document.getElementById('client-greeting').textContent = `Hi, ${name.split(' ')[0]}`;
           document.getElementById('client-initials').textContent = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'SH';
           document.getElementById('client-goal-pill').textContent = data.client.Goal || 'Coaching';
+          const countdownEl = document.getElementById('client-goal-countdown');
+          if (countdownEl) {
+            const rawGoalDate = String(data.client.Goal_Date || '').trim();
+            if (rawGoalDate) {
+              const target = new Date(rawGoalDate);
+              if (!isNaN(target.getTime())) {
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
+                target.setHours(0, 0, 0, 0);
+                const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+                if (diffDays > 0) {
+                  const weeks = Math.floor(diffDays / 7);
+                  countdownEl.textContent = weeks >= 2 ? `⏳ ${weeks}w ${diffDays % 7}d to goal` : `⏳ ${diffDays}d to goal`;
+                } else if (diffDays === 0) {
+                  countdownEl.textContent = '⏳ Goal date today!';
+                } else {
+                  countdownEl.textContent = `Goal date passed`;
+                }
+                countdownEl.classList.remove('hidden');
+              } else {
+                countdownEl.classList.add('hidden');
+              }
+            } else {
+              countdownEl.classList.add('hidden');
+            }
+          }
           document.getElementById('target-steps').textContent = Number(data.client.Step_Target || 10000).toLocaleString();
           document.getElementById('target-hydration').textContent = `${data.client.Hydration_L || 3.5}L`;
           liveClientTargets = {
