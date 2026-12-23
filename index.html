@@ -3,208 +3,229 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SH Coaching</title>
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#000000" />
+  <title>SH Coaching</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-primary: #000000;
+      --bg: #000000;
+      --card: #0a0a0a;
+      --border: #27272a;
       --accent: #f27e00;
       --highlight: #fbe116;
-      --text-primary: #fefefe;
+      --text: #fefefe;
     }
     body {
-      background-color: #000000;
-      color: #fefefe;
+      background-color: var(--bg);
+      color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+    .brand-card {
+      background-color: #09090b;
+      border: 1px solid #27272a;
+      border-radius: 1.25rem;
+    }
+    .brand-input {
+      background-color: #000000;
+      border: 1px solid #27272a;
+      color: #fefefe;
+      border-radius: 0.75rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .brand-input:focus {
+      border-color: #f27e00;
+    }
+    .brand-input.saved-tint {
+      border-color: rgba(242, 126, 0, 0.55);
+      background-color: rgba(242, 126, 0, 0.05);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .saved-field {
-      border-color: rgba(242, 126, 0, 0.7) !important;
-      box-shadow: 0 0 0 1px rgba(242, 126, 0, 0.25);
-    }
-    .safe-bottom {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- LOADING OVERLAY -->
-  <div id="loading-overlay" class="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center gap-4 hidden">
-    <img src="logo.png" alt="SH Coaching" onerror="this.style.display='none'" class="w-16 h-16 object-contain" />
-    <div class="w-8 h-8 border-2 border-[#f27e00] border-t-transparent rounded-full animate-spin"></div>
-    <p class="text-xs font-semibold tracking-wider uppercase text-[#fbe116]">Loading your plan...</p>
-  </div>
-
-  <!-- TOAST MESSAGE BOX -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-[#f27e00] text-[#fefefe] text-xs font-semibold shadow-2xl hidden"></div>
-
-  <!-- SETTINGS MODAL (DOUBLE-TAP LOGO) -->
-  <div id="settings-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="w-full max-w-sm rounded-2xl bg-zinc-950 border border-zinc-800 p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-[#fbe116] uppercase tracking-wider">Connection Settings</h2>
-        <button type="button" onclick="closeSettings()" class="text-zinc-400 hover:text-white text-sm font-bold">✕</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="text-[11px] font-semibold text-zinc-400">Apps Script Web App URL</label>
-          <input id="cfg-url" type="url" placeholder="https://script.google.com/macros/s/..." class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-zinc-400">Client ID</label>
-          <input id="cfg-client-id" type="text" placeholder="SHC_01" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
-        </div>
-      </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl bg-[#f27e00] text-black text-xs font-extrabold">Save &amp; Sync</button>
-        <button type="button" onclick="closeSettings()" class="px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-semibold">Cancel</button>
-      </div>
-    </div>
-  </div>
-
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-md border-b border-zinc-900 px-4 py-3.5 max-w-md w-full mx-auto flex items-center justify-between">
-    <div>
-      <p class="text-[10px] font-bold tracking-widest uppercase text-[#fbe116]">TEAM SHC</p>
-      <h1 id="client-greeting" class="text-xl font-extrabold tracking-tight text-[#fefefe]">Hi, Client</h1>
+  <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-md border-b border-zinc-900 px-4 pt-4 pb-3">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+      <div>
+        <p class="text-[10px] font-extrabold tracking-[0.2em] uppercase text-[#fbe116]">TEAM SHC</p>
+        <h1 id="header-greeting" class="text-xl font-extrabold tracking-tight text-[#fefefe] leading-tight">Hi, Athlete</h1>
+      </div>
+      <!-- Double-tap logo button opens Settings -->
+      <button
+        type="button"
+        id="client-initials"
+        title="Double-tap to open Settings"
+        ondblclick="openSettingsModal()"
+        class="w-11 h-11 rounded-full bg-black border border-[#f27e00]/60 flex items-center justify-center overflow-hidden shrink-0 active:scale-95 transition"
+      >
+        <img
+          src="logo.png"
+          alt="SH Coaching"
+          class="w-full h-full object-cover"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <span style="display:none;" class="w-full h-full items-center justify-center text-xs font-black text-[#fbe116]">SH</span>
+      </button>
     </div>
-    <button type="button" id="client-initials" title="Double-tap for settings" ondblclick="openSettings()" onclick="handleLogoTap()" class="w-11 h-11 rounded-full bg-zinc-950 border border-[#f27e00]/50 flex items-center justify-center overflow-hidden shrink-0">
-      <img src="logo.png" alt="SH" class="w-8 h-8 object-contain" onerror="this.outerHTML='<span class=\'text-xs font-black text-[#f27e00]\'>SH</span>'" />
-    </button>
   </header>
 
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-[#f27e00] text-[#000000] text-xs font-extrabold shadow-lg max-w-[90vw] text-center"></div>
+
   <!-- MAIN CONTENT -->
-  <main class="flex-1 w-full max-w-md mx-auto px-4 pt-4 space-y-4">
+  <main class="flex-1 w-full max-w-md mx-auto px-4 py-4 space-y-4">
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="space-y-4">
-      <!-- Status Badges -->
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="badge-goal" class="px-3 py-1 rounded-full bg-zinc-950 border border-zinc-800 text-xs font-semibold text-[#fefefe]">🎯 Fat Loss</span>
-        <span id="badge-streak" class="px-3 py-1 rounded-full bg-zinc-950 border border-[#f27e00]/40 text-xs font-semibold text-[#fbe116]">🔥 0-day streak</span>
-        <span id="badge-goal-countdown" class="px-3 py-1 rounded-full bg-zinc-950 border border-[#fbe116]/30 text-xs font-semibold text-[#fbe116] hidden">⏳ --</span>
+
+      <!-- Quick Pills: Goal / Streak / Countdown -->
+      <div id="dash-pills" class="flex flex-wrap items-center gap-2">
+        <span id="pill-goal" class="px-3 py-1 rounded-full bg-zinc-950 border border-zinc-800 text-xs font-semibold text-[#fefefe]">🎯 Fat Loss</span>
+        <span id="pill-streak" class="px-3 py-1 rounded-full bg-zinc-950 border border-[#f27e00]/50 text-xs font-bold text-[#fbe116]">🔥 0-day streak</span>
+        <span id="pill-countdown" class="hidden px-3 py-1 rounded-full bg-zinc-950 border border-[#fbe116]/40 text-xs font-bold text-[#fbe116]"></span>
       </div>
 
-      <!-- Key Dates Container -->
-      <div id="key-dates-container" class="space-y-2 hidden"></div>
+      <!-- Multiple Key Dates Countdowns -->
+      <div id="key-dates-container" class="hidden space-y-2"></div>
 
-      <!-- Coach Feedback Banner -->
-      <div id="coach-feedback-card" class="rounded-2xl bg-zinc-950 border border-[#f27e00]/40 p-4 space-y-1 hidden">
-        <p class="text-[10px] font-bold uppercase tracking-widest text-[#fbe116]">Latest Coach Feedback</p>
-        <p id="coach-feedback-text" class="text-xs text-[#fefefe] leading-relaxed"></p>
+      <!-- Latest Coach Feedback -->
+      <div id="coach-feedback-card" class="hidden brand-card p-4 border-[#f27e00]/40 bg-[#f27e00]/5 space-y-1">
+        <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#fbe116]">Latest Coach Feedback</p>
+        <p id="coach-feedback-text" class="text-sm text-[#fefefe] leading-relaxed"></p>
       </div>
 
       <!-- Next Session Hero Card -->
-      <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 flex items-center justify-between gap-3">
-        <div>
-          <p class="text-[10px] font-bold uppercase tracking-wider text-[#fbe116]">Next Session</p>
-          <h2 id="next-session-name" class="text-base font-extrabold text-[#fefefe] mt-0.5">Upper Body A</h2>
-          <p id="next-session-day" class="text-[11px] text-zinc-400">Planned for Today</p>
+      <div class="brand-card p-5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#fbe116]">Next Session</p>
+          <h2 id="next-session-name" class="text-lg font-extrabold text-[#fefefe] mt-0.5 truncate">Rest Day</h2>
+          <p id="next-session-day" class="text-xs text-zinc-400 mt-0.5">No workouts scheduled</p>
         </div>
-        <button type="button" onclick="switchTab('workout')" class="px-5 py-2.5 rounded-xl bg-[#f27e00] text-black text-xs font-extrabold shrink-0 active:scale-95 transition">Start →</button>
+        <button
+          type="button"
+          onclick="startNextSession()"
+          class="px-5 py-2.5 rounded-xl bg-[#f27e00] text-[#000000] text-sm font-extrabold shrink-0 active:scale-95 transition"
+        >
+          Start →
+        </button>
       </div>
 
       <!-- Daily Targets (TD / RD Toggle) -->
-      <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
+      <div class="brand-card p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#fbe116]">Daily Targets</h2>
-          <div class="flex p-0.5 rounded-xl bg-black border border-zinc-800">
-            <button type="button" id="btn-mode-td" onclick="setDayMode('TD')" class="px-3.5 py-1 rounded-lg text-xs font-extrabold bg-[#f27e00] text-black transition">TD</button>
-            <button type="button" id="btn-mode-rd" onclick="setDayMode('RD')" class="px-3.5 py-1 rounded-lg text-xs font-bold text-zinc-400 transition">RD</button>
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Daily Targets</h2>
+          <div class="inline-flex p-0.5 rounded-xl bg-black border border-zinc-800">
+            <button type="button" id="btn-mode-td" onclick="setDayMode('TD')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#f27e00] text-[#000000] transition">TD</button>
+            <button type="button" id="btn-mode-rd" onclick="setDayMode('RD')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 transition">RD</button>
           </div>
         </div>
         <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="rounded-xl bg-black border border-zinc-800 py-2.5 px-1">
-            <p class="text-[10px] font-semibold text-zinc-400">KCAL</p>
-            <p id="target-kcal" class="text-sm font-extrabold text-[#fefefe] mt-0.5 tabular-nums">2000</p>
+          <div class="rounded-xl bg-black border border-zinc-800 py-3 px-1">
+            <p class="text-[10px] font-bold text-zinc-400">KCAL</p>
+            <p id="macro-kcal" class="text-sm font-extrabold text-[#fefefe] mt-1 tabular-nums">--</p>
           </div>
-          <div class="rounded-xl bg-black border border-zinc-800 py-2.5 px-1">
-            <p class="text-[10px] font-semibold text-zinc-400">PRO</p>
-            <p id="target-pro" class="text-sm font-extrabold text-[#f27e00] mt-0.5 tabular-nums">180g</p>
+          <div class="rounded-xl bg-black border border-zinc-800 py-3 px-1">
+            <p class="text-[10px] font-bold text-zinc-400">PRO</p>
+            <p id="macro-pro" class="text-sm font-extrabold text-[#f27e00] mt-1 tabular-nums">--</p>
           </div>
-          <div class="rounded-xl bg-black border border-zinc-800 py-2.5 px-1">
-            <p class="text-[10px] font-semibold text-zinc-400">CARB</p>
-            <p id="target-carb" class="text-sm font-extrabold text-[#fbe116] mt-0.5 tabular-nums">175g</p>
+          <div class="rounded-xl bg-black border border-zinc-800 py-3 px-1">
+            <p class="text-[10px] font-bold text-zinc-400">CARB</p>
+            <p id="macro-carb" class="text-sm font-extrabold text-[#fbe116] mt-1 tabular-nums">--</p>
           </div>
-          <div class="rounded-xl bg-black border border-zinc-800 py-2.5 px-1">
-            <p class="text-[10px] font-semibold text-zinc-400">FAT</p>
-            <p id="target-fat" class="text-sm font-extrabold text-[#fefefe] mt-0.5 tabular-nums">65g</p>
+          <div class="rounded-xl bg-black border border-zinc-800 py-3 px-1">
+            <p class="text-[10px] font-bold text-zinc-400">FAT</p>
+            <p id="macro-fat" class="text-sm font-extrabold text-[#fefefe] mt-1 tabular-nums">--</p>
           </div>
         </div>
         <div class="flex items-center justify-between text-xs text-zinc-400 pt-1">
-          <span>Steps: <strong id="target-steps" class="text-[#fefefe]">10,000</strong></span>
-          <span>Hydration: <strong id="target-water" class="text-[#fefefe]">3.5L</strong></span>
+          <span>Steps: <strong id="target-steps" class="text-[#fefefe]">--</strong></span>
+          <span>Hydration: <strong id="target-hydration" class="text-[#fefefe]">--</strong></span>
         </div>
       </div>
 
-      <!-- Weekly Split -->
-      <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-2">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-[#fbe116]">Weekly Split</h2>
-        <div id="weekly-split-list" class="divide-y divide-zinc-900 text-xs"></div>
+      <!-- Weekly Split (Full 7 Days) -->
+      <div class="brand-card p-5 space-y-2">
+        <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116] pb-1">Weekly Split</h2>
+        <div id="weekly-split-list" class="divide-y divide-zinc-800/80 text-sm"></div>
       </div>
 
-      <!-- Supplements -->
-      <div id="supplements-card" class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-2.5">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-[#fbe116]">Daily Supplements</h2>
+      <!-- Daily Supplements -->
+      <div id="supplements-card" class="brand-card p-5 space-y-3 hidden">
+        <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Daily Supplements</h2>
         <div id="supplements-list" class="space-y-2"></div>
       </div>
+
     </section>
 
     <!-- ==================== TAB 2: WORKOUT ==================== -->
     <section id="tab-workout" class="hidden space-y-4">
+
+      <!-- Today's Workout / Logbook History Toggle -->
       <div class="grid grid-cols-2 p-1 rounded-xl bg-zinc-950 border border-zinc-800">
-        <button type="button" id="btn-wk-today" onclick="setWorkoutMode('today')" class="py-2 rounded-lg text-xs font-extrabold bg-[#f27e00] text-black transition">Today's Workout</button>
-        <button type="button" id="btn-wk-history" onclick="setWorkoutMode('history')" class="py-2 rounded-lg text-xs font-bold text-zinc-400 transition">Logbook History</button>
+        <button type="button" id="btn-wk-today" onclick="setWorkoutMode('today')" class="py-2.5 rounded-lg text-xs font-extrabold bg-[#f27e00] text-[#000000] transition">Today's Workout</button>
+        <button type="button" id="btn-wk-history" onclick="setWorkoutMode('history')" class="py-2.5 rounded-lg text-xs font-bold text-zinc-400 transition">Logbook History</button>
       </div>
 
       <!-- Today's Workout Panel -->
-      <div id="panel-wk-today" class="space-y-4">
-        <div id="workout-days-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="wk-panel-today" class="space-y-4">
+        <!-- Day Selector Pills -->
+        <div id="workout-day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
         <!-- Workout Saved Confirmation Card -->
-        <div id="workout-saved-card" class="rounded-2xl bg-zinc-950 border border-[#f27e00] p-6 text-center space-y-3 hidden">
-          <div class="w-12 h-12 mx-auto rounded-full bg-[#f27e00] text-black flex items-center justify-center text-xl font-black">✓</div>
-          <h3 id="workout-saved-title" class="text-lg font-extrabold text-[#fefefe]">Workout Saved</h3>
-          <p id="workout-saved-sub" class="text-xs text-zinc-400">Great work — your sets are synced to Google Sheets.</p>
-          <div class="flex gap-2 pt-2">
-            <button type="button" onclick="resetWorkoutSavedCard(); switchTab('dashboard')" class="flex-1 py-2.5 rounded-xl bg-[#f27e00] text-black text-xs font-extrabold">Back to Today</button>
-            <button type="button" onclick="resetWorkoutSavedCard()" class="flex-1 py-2.5 rounded-xl bg-black border border-zinc-800 text-[#fefefe] text-xs font-bold">Another Workout</button>
+        <div id="workout-saved-card" class="hidden brand-card p-5 border-[#f27e00] bg-[#f27e00]/10 text-center space-y-3">
+          <div class="text-3xl">🔥</div>
+          <h3 class="text-lg font-extrabold text-[#fefefe]">Workout Saved</h3>
+          <p id="workout-saved-msg" class="text-xs text-zinc-300">Sets synced to your sheet.</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="hideWorkoutSavedAndGoHome()" class="py-2.5 rounded-xl bg-[#f27e00] text-[#000000] text-xs font-extrabold">Back to Today</button>
+            <button type="button" onclick="hideWorkoutSaved()" class="py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-[#fefefe] text-xs font-bold">Another Workout</button>
           </div>
         </div>
 
-        <div id="workout-active-container" class="space-y-3">
-          <div id="workout-exercises-list" class="space-y-3"></div>
-          <div>
-            <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Session Notes (optional)</label>
-            <textarea id="wk-session-notes" rows="2" placeholder="How did the session feel?" class="mt-1 w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]"></textarea>
-          </div>
-          <button type="button" onclick="syncWorkout()" class="w-full py-3.5 rounded-xl bg-[#f27e00] text-black text-sm font-extrabold shadow-lg active:scale-[0.99] transition">Finish &amp; Sync to Sheet</button>
+        <!-- Exercise Cards -->
+        <div id="workout-exercises-list" class="space-y-3"></div>
+
+        <!-- Session Notes -->
+        <div class="brand-card p-4 space-y-2">
+          <label class="text-[10px] font-extrabold uppercase tracking-widest text-[#fbe116]">Session Notes (optional)</label>
+          <textarea id="workout-session-notes" rows="2" placeholder="Energy, pumps, niggles..." class="brand-input w-full px-3 py-2 text-xs"></textarea>
         </div>
+
+        <!-- Sync Button -->
+        <button
+          type="button"
+          id="btn-sync-workout"
+          onclick="syncWorkout()"
+          class="w-full py-3.5 rounded-xl bg-[#f27e00] text-[#000000] text-sm font-extrabold active:scale-[0.99] transition"
+        >
+          Finish &amp; Sync to Sheet
+        </button>
       </div>
 
       <!-- Logbook History Panel -->
-      <div id="panel-wk-history" class="hidden space-y-3">
+      <div id="wk-panel-history" class="hidden space-y-3">
         <div id="workout-history-list" class="space-y-3"></div>
       </div>
+
     </section>
 
     <!-- ==================== TAB 3: FOOD / MEAL PLAN ==================== -->
     <section id="tab-food" class="hidden space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-extrabold text-[#fefefe]">Meal Plan</h2>
-        <div class="grid grid-cols-2 p-0.5 rounded-xl bg-zinc-950 border border-zinc-800">
-          <button type="button" id="btn-food-high" onclick="setFoodDayType('High')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#f27e00] text-black transition">High Day</button>
+        <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Meal Plan</h2>
+        <div class="inline-flex p-0.5 rounded-xl bg-zinc-950 border border-zinc-800">
+          <button type="button" id="btn-food-high" onclick="setFoodDayType('High')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#f27e00] text-[#000000] transition">High Day</button>
           <button type="button" id="btn-food-low" onclick="setFoodDayType('Low')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 transition">Low Day</button>
         </div>
       </div>
@@ -213,271 +234,308 @@
 
     <!-- ==================== TAB 4: CHECK-IN ==================== -->
     <section id="tab-checkin" class="hidden space-y-4">
+
+      <!-- Daily Log / Weekly Check-In Toggle -->
       <div class="grid grid-cols-2 p-1 rounded-xl bg-zinc-950 border border-zinc-800">
-        <button type="button" id="btn-ci-daily" onclick="setCheckInMode('daily')" class="py-2 rounded-lg text-xs font-extrabold bg-[#f27e00] text-black transition">Daily Log</button>
-        <button type="button" id="btn-ci-weekly" onclick="setCheckInMode('weekly')" class="py-2 rounded-lg text-xs font-bold text-zinc-400 transition">Weekly Check-In</button>
+        <button type="button" id="btn-ci-daily" onclick="setCheckInMode('daily')" class="py-2.5 rounded-lg text-xs font-extrabold bg-[#f27e00] text-[#000000] transition">Daily Log</button>
+        <button type="button" id="btn-ci-weekly" onclick="setCheckInMode('weekly')" class="py-2.5 rounded-lg text-xs font-bold text-zinc-400 transition">Weekly Check-In</button>
       </div>
 
-      <!-- DAILY LOG FORM -->
-      <form id="ci-panel-daily" onsubmit="submitDailyLog(event)" class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-4">
+      <!-- DAILY LOG PANEL -->
+      <form id="ci-panel-daily" onsubmit="submitDailyLog(event)" class="brand-card p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#fbe116]">Log My Day</h2>
-          <div class="flex p-0.5 rounded-lg bg-black border border-zinc-800">
-            <button type="button" id="btn-dl-today" onclick="setDailyLogDate('today')" class="px-3 py-1 rounded-md text-[11px] font-extrabold bg-[#f27e00] text-black">Today</button>
-            <button type="button" id="btn-dl-yesterday" onclick="setDailyLogDate('yesterday')" class="px-3 py-1 rounded-md text-[11px] font-bold text-zinc-400">Yesterday</button>
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Daily Log</h2>
+          <div class="inline-flex p-0.5 rounded-xl bg-black border border-zinc-800">
+            <button type="button" id="btn-dl-today" onclick="setDailyLogDate('today')" class="px-3 py-1 rounded-lg text-[11px] font-extrabold bg-[#f27e00] text-[#000000] transition">Today</button>
+            <button type="button" id="btn-dl-yesterday" onclick="setDailyLogDate('yesterday')" class="px-3 py-1 rounded-lg text-[11px] font-bold text-zinc-400 transition">Yesterday</button>
           </div>
         </div>
+
+        <!-- Trained Quick Toggle -->
+        <button
+          type="button"
+          id="btn-dl-trained"
+          onclick="toggleDailyTrained()"
+          class="w-full py-2.5 px-4 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 flex items-center justify-between transition"
+        >
+          <span>TRAINED</span>
+          <span id="dl-trained-label" class="text-[#fbe116]">Tap if done</span>
+        </button>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-[10px] font-semibold text-zinc-400 uppercase">Bodyweight (kg)</label>
-            <input id="dl-bw" type="number" step="0.1" placeholder="86.4" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2.5 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Bodyweight (kg)</label>
+            <input id="dl-bw" type="number" step="0.1" placeholder="86.4" class="brand-input w-full mt-1 px-3 py-2.5 text-sm" />
           </div>
           <div>
-            <label class="text-[10px] font-semibold text-zinc-400 uppercase">Steps</label>
-            <input id="dl-steps" type="number" placeholder="9500" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2.5 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Steps</label>
+            <input id="dl-steps" type="number" placeholder="9500" class="brand-input w-full mt-1 px-3 py-2.5 text-sm" />
           </div>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400 uppercase">Hydration (L)</label>
-            <input id="dl-water" type="number" step="0.1" placeholder="3.5" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2.5 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
-          </div>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400 uppercase">Trained Today?</label>
-            <button type="button" id="dl-trained-btn" onclick="toggleDailyTrained()" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2.5 text-xs font-bold text-zinc-400 transition">Tap if done</button>
+          <div class="col-span-2">
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Hydration (L)</label>
+            <input id="dl-water" type="number" step="0.1" placeholder="3.5" class="brand-input w-full mt-1 px-3 py-2.5 text-sm" />
           </div>
         </div>
 
-        <div class="space-y-3">
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400 uppercase">Sleep (1–5)</label>
-            <div id="dl-sleep-btns" class="mt-1.5 grid grid-cols-5 gap-1.5"></div>
-            <input type="hidden" id="dl-sleep" value="" />
-          </div>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400 uppercase">Stress (1–5)</label>
-            <div id="dl-stress-btns" class="mt-1.5 grid grid-cols-5 gap-1.5"></div>
-            <input type="hidden" id="dl-stress" value="" />
-          </div>
+        <!-- Sleep 1-5 -->
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-bold text-zinc-400 uppercase">Sleep Quality (1–5)</p>
+          <div id="dl-sleep-btns" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <!-- Stress 1-5 -->
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-bold text-zinc-400 uppercase">Stress (1–5)</p>
+          <div id="dl-stress-btns" class="grid grid-cols-5 gap-2"></div>
         </div>
 
         <div>
-          <label class="text-[10px] font-semibold text-zinc-400 uppercase">Notes</label>
-          <textarea id="dl-notes" rows="2" placeholder="Anything your coach should know?" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]"></textarea>
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Notes</label>
+          <textarea id="dl-notes" rows="2" placeholder="How did today feel?" class="brand-input w-full mt-1 px-3 py-2 text-xs"></textarea>
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#f27e00] text-black text-sm font-extrabold">Save Daily Log</button>
+        <button type="submit" id="btn-save-daily" class="w-full py-3.5 rounded-xl bg-[#f27e00] text-[#000000] text-sm font-extrabold active:scale-[0.99] transition">
+          Save Daily Log
+        </button>
       </form>
 
-      <!-- WEEKLY CHECK-IN FORM -->
-      <form id="ci-panel-weekly" onsubmit="submitWeeklyCheckIn(event)" class="hidden rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-5">
+      <!-- WEEKLY CHECK-IN PANEL -->
+      <form id="ci-panel-weekly" onsubmit="submitWeeklyCheckIn(event)" class="hidden space-y-4">
+
         <!-- Measurements -->
-        <div class="space-y-2.5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#fbe116]">Measurements (cm)</h2>
+        <div class="brand-card p-5 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Measurements (cm)</h2>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="text-[10px] font-semibold text-zinc-400">Waist</label>
-              <input id="wk-waist" type="number" step="0.1" placeholder="84" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Waist</label>
+              <input id="wk-waist" type="number" step="0.1" class="brand-input w-full mt-1 px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="text-[10px] font-semibold text-zinc-400">Hips</label>
-              <input id="wk-hips" type="number" step="0.1" placeholder="96" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Hips</label>
+              <input id="wk-hips" type="number" step="0.1" class="brand-input w-full mt-1 px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="text-[10px] font-semibold text-zinc-400">Thighs</label>
-              <input id="wk-thighs" type="number" step="0.1" placeholder="58" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Thighs</label>
+              <input id="wk-thighs" type="number" step="0.1" class="brand-input w-full mt-1 px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="text-[10px] font-semibold text-zinc-400">Arms</label>
-              <input id="wk-arms" type="number" step="0.1" placeholder="36" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Arms</label>
+              <input id="wk-arms" type="number" step="0.1" class="brand-input w-full mt-1 px-3 py-2 text-sm" />
             </div>
           </div>
         </div>
 
-        <!-- 1-10 Biofeedback -->
-        <div class="space-y-3">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#fbe116]">Biofeedback (1–10)</h2>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400">Overall Week</label>
-            <div id="wk-overall-btns" class="mt-1.5 grid grid-cols-5 gap-1.5"></div>
-            <input type="hidden" id="wk-overall" value="" />
+        <!-- Biofeedback 1-10 Grid -->
+        <div class="brand-card p-5 space-y-4">
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Biofeedback (1–10)</h2>
+          <div class="space-y-1.5">
+            <p class="text-[10px] font-bold text-zinc-400 uppercase">Overall Week</p>
+            <div id="wk-overall-btns" class="grid grid-cols-5 gap-1.5"></div>
           </div>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400">Energy</label>
-            <div id="wk-energy-btns" class="mt-1.5 grid grid-cols-5 gap-1.5"></div>
-            <input type="hidden" id="wk-energy" value="" />
+          <div class="space-y-1.5">
+            <p class="text-[10px] font-bold text-zinc-400 uppercase">Energy</p>
+            <div id="wk-energy-btns" class="grid grid-cols-5 gap-1.5"></div>
           </div>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400">Digestion</label>
-            <div id="wk-digestion-btns" class="mt-1.5 grid grid-cols-5 gap-1.5"></div>
-            <input type="hidden" id="wk-digestion" value="" />
+          <div class="space-y-1.5">
+            <p class="text-[10px] font-bold text-zinc-400 uppercase">Digestion</p>
+            <div id="wk-digestion-btns" class="grid grid-cols-5 gap-1.5"></div>
           </div>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400">Hunger</label>
-            <div id="wk-hunger-btns" class="mt-1.5 grid grid-cols-5 gap-1.5"></div>
-            <input type="hidden" id="wk-hunger" value="" />
+          <div class="space-y-1.5">
+            <p class="text-[10px] font-bold text-zinc-400 uppercase">Hunger</p>
+            <div id="wk-hunger-btns" class="grid grid-cols-5 gap-1.5"></div>
           </div>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400">Stress</label>
-            <div id="wk-stress-btns" class="mt-1.5 grid grid-cols-5 gap-1.5"></div>
-            <input type="hidden" id="wk-stress" value="" />
+          <div class="space-y-1.5">
+            <p class="text-[10px] font-bold text-zinc-400 uppercase">Stress</p>
+            <div id="wk-stress-btns" class="grid grid-cols-5 gap-1.5"></div>
           </div>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400">Training: up, same or down?</label>
-            <div class="mt-1.5 grid grid-cols-3 gap-2">
-              <button type="button" id="trend-up" onclick="setTrainingTrend('Up')" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-400">Up</button>
-              <button type="button" id="trend-same" onclick="setTrainingTrend('Same')" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-400">Same</button>
-              <button type="button" id="trend-down" onclick="setTrainingTrend('Down')" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-400">Down</button>
+          <div class="space-y-1.5">
+            <p class="text-[10px] font-bold text-zinc-400 uppercase">Training: Up, Same or Down?</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="setTrainingTrend('Up')" id="trend-Up" class="py-2 rounded-lg bg-black border border-zinc-800 text-xs font-bold text-zinc-400">Up</button>
+              <button type="button" onclick="setTrainingTrend('Same')" id="trend-Same" class="py-2 rounded-lg bg-[#f27e00] text-[#000000] text-xs font-extrabold">Same</button>
+              <button type="button" onclick="setTrainingTrend('Down')" id="trend-Down" class="py-2 rounded-lg bg-black border border-zinc-800 text-xs font-bold text-zinc-400">Down</button>
             </div>
-            <input type="hidden" id="wk-training-trend" value="" />
           </div>
         </div>
 
-        <!-- Check-In Questions -->
-        <div class="space-y-3">
+        <!-- Reflections -->
+        <div class="brand-card p-5 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Reflections</h2>
           <div>
-            <label class="text-[10px] font-bold uppercase text-zinc-400">Wins &amp; Struggles</label>
-            <textarea id="wk-wins" rows="2" placeholder="Biggest win or struggle this week?" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]"></textarea>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Wins &amp; Struggles</label>
+            <textarea id="wk-wins" rows="2" class="brand-input w-full mt-1 px-3 py-2 text-xs"></textarea>
           </div>
           <div>
-            <label class="text-[10px] font-bold uppercase text-zinc-400">Goals for the following week</label>
-            <textarea id="wk-next-goals" rows="2" placeholder="What are your top goals for next week?" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]"></textarea>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Goals for the following week</label>
+            <textarea id="wk-goals" rows="2" class="brand-input w-full mt-1 px-3 py-2 text-xs"></textarea>
           </div>
           <div>
-            <label class="text-[10px] font-bold uppercase text-zinc-400">Anything more I can do for you as your coach?</label>
-            <textarea id="wk-coach-support" rows="2" placeholder="Let me know how I can support you better..." class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]"></textarea>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Anything more I can do for you as your coach?</label>
+            <textarea id="wk-support" rows="2" class="brand-input w-full mt-1 px-3 py-2 text-xs"></textarea>
           </div>
           <div>
-            <label class="text-[10px] font-bold uppercase text-zinc-400">Anything you are unsure of?</label>
-            <textarea id="wk-questions" rows="2" placeholder="Any questions on training, nutrition, or routine?" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]"></textarea>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Anything you are unsure of?</label>
+            <textarea id="wk-unsure" rows="2" class="brand-input w-full mt-1 px-3 py-2 text-xs"></textarea>
           </div>
         </div>
 
-        <!-- Progress Photos (Large Touch Targets) -->
-        <div class="space-y-2.5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#fbe116]">Progress Photos</h2>
-          <div class="grid grid-cols-3 gap-2.5">
-            <label class="flex flex-col items-center justify-center rounded-2xl bg-black border border-dashed border-zinc-700 hover:border-[#f27e00] p-4 py-6 cursor-pointer text-center gap-1.5 transition">
-              <span class="text-2xl">📷</span>
-              <span class="text-xs font-bold text-[#fefefe]">Front</span>
-              <span id="photo-status-front" class="text-[10px] text-zinc-500">Tap to add</span>
-              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected('front', this)" />
+        <!-- Progress Photos -->
+        <div class="brand-card p-5 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Progress Photos</h2>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="h-24 rounded-xl bg-black border border-dashed border-zinc-700 flex flex-col items-center justify-center text-[10px] font-bold text-zinc-400 cursor-pointer">
+              <span id="lbl-photo-front">Front</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoPick(event, 'front')" />
             </label>
-            <label class="flex flex-col items-center justify-center rounded-2xl bg-black border border-dashed border-zinc-700 hover:border-[#f27e00] p-4 py-6 cursor-pointer text-center gap-1.5 transition">
-              <span class="text-2xl">📷</span>
-              <span class="text-xs font-bold text-[#fefefe]">Side</span>
-              <span id="photo-status-side" class="text-[10px] text-zinc-500">Tap to add</span>
-              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected('side', this)" />
+            <label class="h-24 rounded-xl bg-black border border-dashed border-zinc-700 flex flex-col items-center justify-center text-[10px] font-bold text-zinc-400 cursor-pointer">
+              <span id="lbl-photo-side">Side</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoPick(event, 'side')" />
             </label>
-            <label class="flex flex-col items-center justify-center rounded-2xl bg-black border border-dashed border-zinc-700 hover:border-[#f27e00] p-4 py-6 cursor-pointer text-center gap-1.5 transition">
-              <span class="text-2xl">📷</span>
-              <span class="text-xs font-bold text-[#fefefe]">Back</span>
-              <span id="photo-status-back" class="text-[10px] text-zinc-500">Tap to add</span>
-              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected('back', this)" />
+            <label class="h-24 rounded-xl bg-black border border-dashed border-zinc-700 flex flex-col items-center justify-center text-[10px] font-bold text-zinc-400 cursor-pointer">
+              <span id="lbl-photo-back">Back</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoPick(event, 'back')" />
             </label>
           </div>
+          <a id="last-photos-link" href="#" target="_blank" class="hidden block text-center text-xs font-bold text-[#fbe116] underline">Open Last Photos Folder →</a>
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#f27e00] text-black text-sm font-extrabold">Submit Weekly Check-In</button>
+        <button type="submit" id="btn-submit-weekly" class="w-full py-3.5 rounded-xl bg-[#f27e00] text-[#000000] text-sm font-extrabold active:scale-[0.99] transition">
+          Submit Weekly Check-In
+        </button>
       </form>
     </section>
 
     <!-- ==================== TAB 5: PROGRESS ==================== -->
     <section id="tab-progress" class="hidden space-y-4">
-      <div class="grid grid-cols-3 gap-2 text-center">
-        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3">
-          <p class="text-[10px] font-semibold text-zinc-400">AVG BW</p>
-          <p id="prog-avg-bw" class="text-sm font-extrabold text-[#fefefe] mt-0.5">--</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="brand-card p-4 text-center">
+          <p class="text-[10px] font-bold text-zinc-400 uppercase">7-Day Avg BW</p>
+          <p id="prog-avg-bw" class="text-xl font-extrabold text-[#fefefe] mt-1 tabular-nums">--</p>
         </div>
-        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3">
-          <p class="text-[10px] font-semibold text-zinc-400">AVG STEPS</p>
-          <p id="prog-avg-steps" class="text-sm font-extrabold text-[#fbe116] mt-0.5">--</p>
-        </div>
-        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3">
-          <p class="text-[10px] font-semibold text-zinc-400">SESSIONS</p>
-          <p id="prog-sessions" class="text-sm font-extrabold text-[#f27e00] mt-0.5">--</p>
+        <div class="brand-card p-4 text-center">
+          <p class="text-[10px] font-bold text-zinc-400 uppercase">7-Day Avg Steps</p>
+          <p id="prog-avg-steps" class="text-xl font-extrabold text-[#f27e00] mt-1 tabular-nums">--</p>
         </div>
       </div>
 
-      <!-- Then vs Now Photo Comparison -->
-      <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-[#fbe116]">Then vs. Now Photos</h2>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400">Week A</label>
-            <select id="compare-week-a" onchange="renderPhotoComparison()" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-2.5 py-2 text-xs text-[#fefefe] outline-none"></select>
+      <!-- Then vs. Now Photo Comparison -->
+      <div class="brand-card p-5 space-y-3">
+        <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#fbe116]">Then vs. Now Photos</h2>
+        <p id="compare-empty" class="text-xs text-zinc-400">Your check-in photo folders will appear here once uploaded.</p>
+        <div id="compare-controls" class="hidden grid grid-cols-2 gap-3">
+          <div class="space-y-2">
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Week A (Then)</label>
+            <select id="compare-select-a" class="brand-input w-full px-2.5 py-2 text-xs"></select>
+            <a id="compare-link-a" href="#" target="_blank" class="block text-center py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-bold text-[#fefefe]">Open Folder →</a>
           </div>
-          <div>
-            <label class="text-[10px] font-semibold text-zinc-400">Week B</label>
-            <select id="compare-week-b" onchange="renderPhotoComparison()" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-2.5 py-2 text-xs text-[#fefefe] outline-none"></select>
+          <div class="space-y-2">
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Week B (Now)</label>
+            <select id="compare-select-b" class="brand-input w-full px-2.5 py-2 text-xs"></select>
+            <a id="compare-link-b" href="#" target="_blank" class="block text-center py-2 rounded-lg bg-[#f27e00] text-[#000000] text-xs font-extrabold">Open Folder →</a>
           </div>
         </div>
-        <div id="compare-cards" class="grid grid-cols-2 gap-2.5"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- 5-TAB BOTTOM NAVIGATION BAR -->
-  <nav class="safe-bottom fixed bottom-0 inset-x-0 z-40 bg-black/95 backdrop-blur-md border-t border-zinc-900">
-    <div id="bottom-nav-grid" class="max-w-md mx-auto grid grid-cols-5 h-16 items-center text-center">
-      <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center gap-1 text-[#f27e00]">
+  <!-- BOTTOM NAV -->
+  <nav class="fixed bottom-0 inset-x-0 bg-black/95 backdrop-blur border-t border-zinc-900 z-40" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div id="bottom-nav-grid" class="max-w-md mx-auto grid grid-cols-4 h-16 items-center">
+      <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-0.5 text-[#f27e00]">
         <span class="text-lg leading-none">▦</span>
-        <span class="text-[10px] font-bold">Today</span>
+        <span class="text-[10px] font-extrabold">Today</span>
       </button>
-      <button type="button" onclick="switchTab('workout')" id="nav-workout" class="flex flex-col items-center justify-center gap-1 text-zinc-500">
+      <button type="button" onclick="switchTab('workout')" id="nav-workout" class="flex flex-col items-center gap-0.5 text-zinc-500">
         <span class="text-lg leading-none">⌷</span>
-        <span class="text-[10px] font-semibold">Workout</span>
+        <span class="text-[10px] font-bold">Workout</span>
       </button>
-      <button type="button" onclick="switchTab('food')" id="nav-food" class="flex flex-col items-center justify-center gap-1 text-zinc-500">
+      <button type="button" onclick="switchTab('food')" id="nav-food" class="hidden flex flex-col items-center gap-0.5 text-zinc-500">
         <span class="text-lg leading-none">🍽</span>
-        <span class="text-[10px] font-semibold">Food</span>
+        <span class="text-[10px] font-bold">Food</span>
       </button>
-      <button type="button" onclick="switchTab('checkin')" id="nav-checkin" class="flex flex-col items-center justify-center gap-1 text-zinc-500">
+      <button type="button" onclick="switchTab('checkin')" id="nav-checkin" class="flex flex-col items-center gap-0.5 text-zinc-500">
         <span class="text-lg leading-none">☑</span>
-        <span class="text-[10px] font-semibold">Check-In</span>
+        <span class="text-[10px] font-bold">Check-In</span>
       </button>
-      <button type="button" onclick="switchTab('progress')" id="nav-progress" class="flex flex-col items-center justify-center gap-1 text-zinc-500">
+      <button type="button" onclick="switchTab('progress')" id="nav-progress" class="flex flex-col items-center gap-0.5 text-zinc-500">
         <span class="text-lg leading-none">📈</span>
-        <span class="text-[10px] font-semibold">Progress</span>
+        <span class="text-[10px] font-bold">Progress</span>
       </button>
     </div>
   </nav>
 
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="brand-card w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold uppercase tracking-widest text-[#fbe116]">App Settings</h3>
+        <button type="button" onclick="closeSettingsModal()" class="text-zinc-400 text-lg font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Apps Script Web App URL</label>
+          <input id="set-api-url" type="url" placeholder="https://script.google.com/macros/s/..." class="brand-input w-full mt-1 px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Client ID</label>
+          <input id="set-client-id" type="text" placeholder="SHC_01" class="brand-input w-full mt-1 px-3 py-2 text-xs uppercase" />
+        </div>
+      </div>
+      <button type="button" onclick="saveSettings()" class="w-full py-3 rounded-xl bg-[#f27e00] text-[#000000] text-xs font-extrabold">
+        Save &amp; Reload Data
+      </button>
+    </div>
+  </div>
+
   <script>
-    const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const DAYS_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const DEFAULT_DATA = {
-      client: { Name: 'Demo Client', Goal: 'Fat Loss', Goal_Date: '2027-06-30', TD_Calories: 2000, TD_Protein: 180, TD_Carbs: 175, TD_Fat: 65, RD_Calories: 1800, RD_Protein: 180, RD_Carbs: 125, RD_Fat: 65, Step_Target: 10000, Hydration_L: 3.5 },
+      client: {
+        Name: 'Test Athlete',
+        Goal: 'Fat Loss',
+        Goal_Date: '',
+        TD_Calories: 2000, TD_Protein: 180, TD_Carbs: 175, TD_Fat: 65,
+        RD_Calories: 1800, RD_Protein: 180, RD_Carbs: 125, RD_Fat: 65,
+        Step_Target: 10000, Hydration_L: 3.5
+      },
       programs: [
-        { Day: 'Monday', Session_Name: 'Upper Body A', Order: 'A1', Exercise_Name: 'Incline DB Press', Target_Sets: 3, Target_Reps: '8-10', Default_Weight: '24', Demo_Video_URL: '', Coach_Notes: '2s pause at bottom' },
-        { Day: 'Monday', Session_Name: 'Upper Body A', Order: 'A2', Exercise_Name: 'Chest-Supported Row', Target_Sets: 3, Target_Reps: '10-12', Default_Weight: '40', Demo_Video_URL: '', Coach_Notes: 'Squeeze shoulder blades' },
-        { Day: 'Tuesday', Session_Name: 'Lower Body A', Order: 'A1', Exercise_Name: 'Goblet Squat', Target_Sets: 3, Target_Reps: '10-12', Default_Weight: '22', Demo_Video_URL: '', Coach_Notes: 'Control the descent' }
+        { Day: 'Monday', Session_Name: 'Upper Body A', Order: 'A1', Category: 'Chest', Exercise_Name: 'Incline DB Press', Target_Sets: 3, Target_Reps: '8-10', Unit: 'reps', Default_Weight: '24' },
+        { Day: 'Monday', Session_Name: 'Upper Body A', Order: 'C', Category: 'Cardio', Exercise_Name: 'Incline Treadmill Walk', Target_Sets: 1, Target_Reps: '20', Unit: 'min', Default_Weight: '' },
+        { Day: 'Tuesday', Session_Name: 'Lower Body A', Order: 'A1', Category: 'Quad', Exercise_Name: 'Goblet Squat', Target_Sets: 3, Target_Reps: '10-12', Unit: 'reps', Default_Weight: '22' },
+        { Day: 'Wednesday', Session_Name: 'Cardio', Order: 'A', Category: 'Cardio', Exercise_Name: 'Stairmaster', Target_Sets: 1, Target_Reps: '25', Unit: 'min', Default_Weight: '' }
       ],
-      supplements: [
-        { Supplement_Name: 'Creatine Monohydrate', Dosage: '5g', Times_Per_Day: '1x daily', When_To_Take: 'Post-workout' }
-      ],
+      supplements: [],
       mealPlan: [],
       keyDates: [],
-      lastLogs: {},
-      workoutHistory: [],
-      weeklyStats: { avgBw: null, stepAvg: null, workoutsDone: 0, workoutsTarget: 2, streak: 0 },
+      dailyLogsByDate: {},
       latestDailyLog: null,
       latestFeedback: null,
-      latestPhotosUrl: ''
+      lastMeasurements: null,
+      latestPhotosUrl: '',
+      weeklyStats: { avgBw: null, stepAvg: null, streak: 0 },
+      lastLogs: {},
+      workoutHistory: []
     };
 
-    let appData = DEFAULT_DATA;
-    let selectedDay = WEEKDAYS[new Date().getDay()];
-    let dailyLogDateMode = 'today';
+    let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let selectedDay = DAYS_ORDER[(new Date().getDay() + 6) % 7];
+    let currentMacroMode = 'TD';
+    let currentFoodDayType = 'High';
+    let dailyDateMode = 'today';
     let dailyTrained = false;
-    let foodDayType = 'High';
-    let pendingPhotos = {};
-    let lastLogoTap = 0;
+    let dlSleep = 0, dlStress = 0;
+    let wkOverall = 0, wkEnergy = 0, wkDigestion = 0, wkHunger = 0, wkStress = 0;
+    let wkTrainingTrend = 'Same';
+    let cardioDoneMap = {};
+    let pickedPhotos = {};
 
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 2600);
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
     function formatDateDMY(dateObj) {
@@ -487,545 +545,568 @@
       return `${d}-${m}-${y}`;
     }
 
-    function handleLogoTap() {
-      const now = Date.now();
-      if (now - lastLogoTap < 400) openSettings();
-      lastLogoTap = now;
+    function getApiConfig() {
+      return {
+        url: localStorage.getItem('shc_api_url') || '',
+        clientId: localStorage.getItem('shc_client_id') || 'SHC_01'
+      };
     }
 
-    function openSettings() {
-      document.getElementById('cfg-url').value = localStorage.getItem('shc_api_url') || '';
-      document.getElementById('cfg-client-id').value = localStorage.getItem('shc_client_id') || 'SHC_01';
+    function openSettingsModal() {
+      const cfg = getApiConfig();
+      document.getElementById('set-api-url').value = cfg.url;
+      document.getElementById('set-client-id').value = cfg.clientId;
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
-    function closeSettings() {
+    function closeSettingsModal() {
       document.getElementById('settings-modal').classList.add('hidden');
     }
 
     function saveSettings() {
-      localStorage.setItem('shc_api_url', document.getElementById('cfg-url').value.trim());
-      localStorage.setItem('shc_client_id', document.getElementById('cfg-client-id').value.trim() || 'SHC_01');
-      closeSettings();
+      localStorage.setItem('shc_api_url', document.getElementById('set-api-url').value.trim());
+      localStorage.setItem('shc_client_id', (document.getElementById('set-client-id').value.trim() || 'SHC_01').toUpperCase());
+      closeSettingsModal();
       fetchData();
+    }
+
+    async function fetchData() {
+      const cfg = getApiConfig();
+      if (!cfg.url) {
+        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        renderAll();
+        return;
+      }
+      try {
+        const res = await fetch(`${cfg.url}?clientId=${encodeURIComponent(cfg.clientId)}`);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          appData = json;
+          renderAll();
+        }
+      } catch (e) {
+        showToast('Offline — showing cached data');
+        renderAll();
+      }
+    }
+
+    async function postPayload(payload) {
+      const cfg = getApiConfig();
+      if (!cfg.url) {
+        showToast('Demo mode (no API URL set)');
+        return { status: 'ok' };
+      }
+      const res = await fetch(cfg.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, clientId: cfg.clientId })
+      });
+      return res.json();
     }
 
     function switchTab(tab) {
       ['dashboard', 'workout', 'food', 'checkin', 'progress'].forEach(t => {
         document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
-        const nav = document.getElementById(`nav-${t}`);
-        if (nav) {
-          nav.classList.toggle('text-[#f27e00]', t === tab);
-          nav.classList.toggle('text-zinc-500', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (btn) {
+          btn.classList.toggle('text-[#f27e00]', t === tab);
+          btn.classList.toggle('text-zinc-500', t !== tab);
         }
       });
     }
 
     function setDayMode(mode) {
-      const c = appData.client || {};
+      currentMacroMode = mode;
       const isTD = mode === 'TD';
-      document.getElementById('target-kcal').textContent = isTD ? (c.TD_Calories || '--') : (c.RD_Calories || '--');
-      document.getElementById('target-pro').textContent = `${isTD ? (c.TD_Protein || '--') : (c.RD_Protein || '--')}g`;
-      document.getElementById('target-carb').textContent = `${isTD ? (c.TD_Carbs || '--') : (c.RD_Carbs || '--')}g`;
-      document.getElementById('target-fat').textContent = `${isTD ? (c.TD_Fat || '--') : (c.RD_Fat || '--')}g`;
-      document.getElementById('btn-mode-td').className = `px-3.5 py-1 rounded-lg text-xs transition ${isTD ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
-      document.getElementById('btn-mode-rd').className = `px-3.5 py-1 rounded-lg text-xs transition ${!isTD ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
+      document.getElementById('btn-mode-td').className = `px-3.5 py-1.5 rounded-lg text-xs transition ${isTD ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
+      document.getElementById('btn-mode-rd').className = `px-3.5 py-1.5 rounded-lg text-xs transition ${!isTD ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
+      const c = appData.client || {};
+      document.getElementById('macro-kcal').textContent = isTD ? (c.TD_Calories || '--') : (c.RD_Calories || '--');
+      document.getElementById('macro-pro').textContent = (isTD ? c.TD_Protein : c.RD_Protein) ? `${isTD ? c.TD_Protein : c.RD_Protein}g` : '--';
+      document.getElementById('macro-carb').textContent = (isTD ? c.TD_Carbs : c.RD_Carbs) ? `${isTD ? c.TD_Carbs : c.RD_Carbs}g` : '--';
+      document.getElementById('macro-fat').textContent = (isTD ? c.TD_Fat : c.RD_Fat) ? `${isTD ? c.TD_Fat : c.RD_Fat}g` : '--';
     }
 
     function setWorkoutMode(mode) {
       const isToday = mode === 'today';
-      document.getElementById('panel-wk-today').classList.toggle('hidden', !isToday);
-      document.getElementById('panel-wk-history').classList.toggle('hidden', isToday);
-      document.getElementById('btn-wk-today').className = `py-2 rounded-lg text-xs transition ${isToday ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
-      document.getElementById('btn-wk-history').className = `py-2 rounded-lg text-xs transition ${!isToday ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
-      if (!isToday) renderWorkoutHistory();
+      document.getElementById('wk-panel-today').classList.toggle('hidden', !isToday);
+      document.getElementById('wk-panel-history').classList.toggle('hidden', isToday);
+      document.getElementById('btn-wk-today').className = `py-2.5 rounded-lg text-xs transition ${isToday ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
+      document.getElementById('btn-wk-history').className = `py-2.5 rounded-lg text-xs transition ${!isToday ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
     }
 
     function setCheckInMode(mode) {
       const isDaily = mode === 'daily';
       document.getElementById('ci-panel-daily').classList.toggle('hidden', !isDaily);
       document.getElementById('ci-panel-weekly').classList.toggle('hidden', isDaily);
-      document.getElementById('btn-ci-daily').className = `py-2 rounded-lg text-xs transition ${isDaily ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
-      document.getElementById('btn-ci-weekly').className = `py-2 rounded-lg text-xs transition ${!isDaily ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
+      document.getElementById('btn-ci-daily').className = `py-2.5 rounded-lg text-xs transition ${isDaily ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
+      document.getElementById('btn-ci-weekly').className = `py-2.5 rounded-lg text-xs transition ${!isDaily ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
     }
 
-    function setDailyLogDate(mode) {
-      dailyLogDateMode = mode;
-      const isToday = mode === 'today';
-      document.getElementById('btn-dl-today').className = `px-3 py-1 rounded-md text-[11px] ${isToday ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
-      document.getElementById('btn-dl-yesterday').className = `px-3 py-1 rounded-md text-[11px] ${!isToday ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
-      populateDailyLogForDate();
+    function renderAll() {
+      const hasMealPlan = Array.isArray(appData.mealPlan) && appData.mealPlan.length > 0;
+      const foodNav = document.getElementById('nav-food');
+      const navGrid = document.getElementById('bottom-nav-grid');
+      if (foodNav && navGrid) {
+        foodNav.classList.toggle('hidden', !hasMealPlan);
+        navGrid.className = `max-w-md mx-auto grid ${hasMealPlan ? 'grid-cols-5' : 'grid-cols-4'} h-16 items-center`;
+      }
+      renderDashboard();
+      renderWorkoutDayPills();
+      renderWorkoutExercises();
+      renderWorkoutHistory();
+      if (hasMealPlan) renderMealPlan();
+      renderDailyRatingButtons();
+      renderWeeklyRatingButtons();
+      setDailyLogDate(dailyDateMode);
+      renderProgress();
     }
 
-    function setRatingValue(containerId, inputId, val) {
-      const container = document.getElementById(containerId);
-      const input = document.getElementById(inputId);
-      if (!container || !input) return;
-      const num = val !== '' && val != null ? Number(val) : 0;
-      input.value = num ? String(num) : '';
-      Array.from(container.children).forEach((b, idx) => {
-        b.className = (num && idx + 1 === num)
-          ? 'py-2 rounded-lg bg-[#f27e00] border border-[#f27e00] text-xs font-extrabold text-black transition'
-          : 'py-2 rounded-lg bg-black border border-zinc-800 text-xs font-bold text-zinc-400 transition';
+    function renderDashboard() {
+      const c = appData.client || {};
+      const programs = appData.programs || [];
+      const firstName = String(c.Name || 'Athlete').split(' ')[0];
+      document.getElementById('header-greeting').textContent = `Hi, ${firstName}`;
+      document.getElementById('pill-goal').textContent = `🎯 ${c.Goal || 'Training'}`;
+      document.getElementById('pill-streak').textContent = `🔥 ${(appData.weeklyStats && appData.weeklyStats.streak) || 0}-day streak`;
+      document.getElementById('target-steps').textContent = c.Step_Target || '--';
+      document.getElementById('target-hydration').textContent = c.Hydration_L ? `${c.Hydration_L}L` : '--';
+      setDayMode(currentMacroMode);
+
+      // Goal countdown
+      const cdEl = document.getElementById('pill-countdown');
+      if (c.Goal_Date) {
+        const diff = Math.ceil((new Date(c.Goal_Date) - new Date()) / (1000 * 60 * 60 * 24));
+        if (!isNaN(diff) && diff >= 0) {
+          cdEl.textContent = `⏳ ${Math.floor(diff / 7)}w ${diff % 7}d to goal`;
+          cdEl.classList.remove('hidden');
+        }
+      }
+
+      // Key Dates
+      const kdEl = document.getElementById('key-dates-container');
+      if (Array.isArray(appData.keyDates) && appData.keyDates.length > 0) {
+        kdEl.classList.remove('hidden');
+        kdEl.innerHTML = appData.keyDates.map(k => `
+          <div class="brand-card px-4 py-2.5 flex items-center justify-between text-xs">
+            <span class="font-bold text-[#fefefe]">${k.Title}</span>
+            <span class="font-extrabold text-[#fbe116]">${k.Date}</span>
+          </div>
+        `).join('');
+      } else {
+        kdEl.classList.add('hidden');
+      }
+
+      // Feedback
+      const fbCard = document.getElementById('coach-feedback-card');
+      if (appData.latestFeedback && appData.latestFeedback.Coach_Feedback) {
+        fbCard.classList.remove('hidden');
+        document.getElementById('coach-feedback-text').textContent = appData.latestFeedback.Coach_Feedback;
+      } else {
+        fbCard.classList.add('hidden');
+      }
+
+      // Weekly Split (combine multiple Session_Name / Cardio per day with " + ")
+      const todayName = DAYS_ORDER[(new Date().getDay() + 6) % 7];
+      const splitSets = {};
+      programs.forEach(p => {
+        const d = String(p.Day || '').trim();
+        if (!d) return;
+        if (!splitSets[d]) splitSets[d] = [];
+        const sName = String(p.Session_Name || 'Workout').trim();
+        const isCardioCat = String(p.Category || '').toLowerCase().includes('cardio') || String(p.Category || '').toLowerCase().includes('hiit');
+        if (sName && !splitSets[d].includes(sName)) splitSets[d].push(sName);
+        if (isCardioCat && !splitSets[d].some(x => x.toLowerCase().includes('cardio') || x.toLowerCase().includes('hiit'))) {
+          splitSets[d].push('Cardio');
+        }
       });
-    }
+      const splitMap = {};
+      Object.keys(splitSets).forEach(d => { splitMap[d] = splitSets[d].join(' + '); });
 
-    function populateDailyLogForDate() {
-      const d = new Date();
-      if (dailyLogDateMode === 'yesterday') d.setDate(d.getDate() - 1);
-      const key = formatDateDMY(d);
-      const byDate = appData.dailyLogsByDate || {};
-      const entry = byDate[key] || (dailyLogDateMode === 'today' && appData.latestDailyLog && String(appData.latestDailyLog.Date || '').trim() === key ? appData.latestDailyLog : null);
+      // Sync Next Session card with Weekly Split
+      let nextDay = todayName;
+      let nextName = splitMap[todayName];
+      if (!nextName) {
+        const startIdx = DAYS_ORDER.indexOf(todayName);
+        for (let i = 1; i <= 7; i++) {
+          const candidate = DAYS_ORDER[(startIdx + i) % 7];
+          if (splitMap[candidate]) {
+            nextDay = candidate;
+            nextName = splitMap[candidate];
+            break;
+          }
+        }
+      }
+      window.__nextSessionDay = nextDay;
+      document.getElementById('next-session-name').textContent = nextName || 'Rest Day';
+      document.getElementById('next-session-day').textContent = nextName
+        ? (nextDay === todayName ? 'Planned for Today' : `Planned for ${nextDay}`)
+        : 'No workouts scheduled';
 
-      const fields = [
-        ['dl-bw', entry ? entry.Bodyweight_kg : ''],
-        ['dl-steps', entry ? entry.Steps : ''],
-        ['dl-water', entry ? entry.Hydration_L : ''],
-        ['dl-notes', entry ? entry.Client_Notes : '']
-      ];
-      fields.forEach(([id, val]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.value = val !== '' && val != null ? val : '';
-        el.classList.toggle('saved-field', val !== '' && val != null);
-      });
+      // Full 7-day Weekly Split list
+      document.getElementById('weekly-split-list').innerHTML = DAYS_ORDER.map(day => {
+        const isToday = day === todayName;
+        const label = splitMap[day] || 'Rest Day';
+        return `
+          <div class="flex items-center justify-between py-2.5 gap-3">
+            <span class="${isToday ? 'font-extrabold text-[#f27e00]' : 'font-medium text-[#fefefe]'}">${day}</span>
+            <span class="${label === 'Rest Day' ? 'text-zinc-500 italic' : 'font-bold text-[#fefefe] text-right'}">${label}</span>
+          </div>
+        `;
+      }).join('');
 
-      setRatingValue('dl-sleep-btns', 'dl-sleep', entry ? entry.Sleep_1_to_5 : '');
-      setRatingValue('dl-stress-btns', 'dl-stress', entry ? entry.Stress_1_to_5 : '');
-
-      dailyTrained = Boolean(entry && (entry.Trained === true || String(entry.Trained).toUpperCase() === 'TRUE'));
-      const btn = document.getElementById('dl-trained-btn');
-      if (btn) {
-        btn.textContent = dailyTrained ? '✓ Done' : 'Tap if done';
-        btn.className = `mt-1 w-full rounded-xl px-3 py-2.5 text-xs font-extrabold transition ${dailyTrained ? 'bg-[#f27e00] text-black' : 'bg-black border border-zinc-800 text-zinc-400'}`;
+      // Supplements
+      const supCard = document.getElementById('supplements-card');
+      const supList = document.getElementById('supplements-list');
+      if (Array.isArray(appData.supplements) && appData.supplements.length > 0) {
+        supCard.classList.remove('hidden');
+        supList.innerHTML = appData.supplements.map(s => `
+          <div class="rounded-xl bg-black border border-zinc-800 p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-[#fefefe]">${s.Supplement_Name}</p>
+              <p class="text-[11px] text-zinc-400">${s.Dosage || ''} ${s.When_To_Take ? '• ' + s.When_To_Take : ''}</p>
+            </div>
+            ${s.Product_URL ? `<a href="${s.Product_URL}" target="_blank" class="px-3 py-1 rounded-lg bg-[#f27e00] text-[#000000] text-[10px] font-extrabold shrink-0">Buy →</a>` : ''}
+          </div>
+        `).join('');
+      } else {
+        supCard.classList.add('hidden');
       }
     }
 
-    function toggleDailyTrained() {
-      dailyTrained = !dailyTrained;
-      const btn = document.getElementById('dl-trained-btn');
-      btn.textContent = dailyTrained ? '✓ Done' : 'Tap if done';
-      btn.className = `mt-1 w-full rounded-xl px-3 py-2.5 text-xs font-extrabold transition ${dailyTrained ? 'bg-[#f27e00] text-black' : 'bg-black border border-zinc-800 text-zinc-400'}`;
+    function startNextSession() {
+      if (window.__nextSessionDay) selectedDay = window.__nextSessionDay;
+      renderWorkoutDayPills();
+      renderWorkoutExercises();
+      switchTab('workout');
+      setWorkoutMode('today');
     }
 
-    function buildRatingButtons(containerId, inputId, maxVal) {
-      const container = document.getElementById(containerId);
-      const input = document.getElementById(inputId);
-      if (!container || !input) return;
-      container.innerHTML = '';
-      for (let i = 1; i <= maxVal; i++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = String(i);
-        btn.className = 'py-2 rounded-lg bg-black border border-zinc-800 text-xs font-bold text-zinc-400 transition';
-        btn.onclick = () => {
-          input.value = String(i);
-          Array.from(container.children).forEach((b, idx) => {
-            b.className = (idx + 1 === i)
-              ? 'py-2 rounded-lg bg-[#f27e00] border border-[#f27e00] text-xs font-extrabold text-black transition'
-              : 'py-2 rounded-lg bg-black border border-zinc-800 text-xs font-bold text-zinc-400 transition';
-          });
-        };
-        container.appendChild(btn);
+    function renderWorkoutDayPills() {
+      const days = Array.from(new Set((appData.programs || []).map(p => String(p.Day || '').trim()).filter(Boolean)));
+      const el = document.getElementById('workout-day-pills');
+      if (!days.length) { el.innerHTML = ''; return; }
+      if (!days.includes(selectedDay)) selectedDay = days[0];
+      el.innerHTML = days.map(d => `
+        <button type="button" onclick="selectedDay='${d}'; renderWorkoutDayPills(); renderWorkoutExercises();"
+          class="px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition ${d === selectedDay ? 'bg-[#f27e00] text-[#000000] font-extrabold' : 'bg-zinc-950 border border-zinc-800 text-zinc-400 font-bold'}">
+          ${d}
+        </button>
+      `).join('');
+    }
+
+    function renderWorkoutExercises() {
+      const list = (appData.programs || []).filter(p => String(p.Day || '').trim() === selectedDay);
+      const container = document.getElementById('workout-exercises-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="brand-card p-5 text-center text-xs text-zinc-400">No exercises planned for ${selectedDay}.</div>`;
+        return;
+      }
+      container.innerHTML = list.map((ex, idx) => {
+        const isCardio = `${ex.Category || ''} ${ex.Session_Name || ''}`.toLowerCase().includes('cardio') || `${ex.Category || ''} ${ex.Session_Name || ''}`.toLowerCase().includes('hiit');
+        if (isCardio) {
+          const done = Boolean(cardioDoneMap[`${selectedDay}_${idx}`]);
+          return `
+            <div class="brand-card p-5 space-y-3">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-[#f27e00] text-[#000000] text-[10px] font-extrabold">${ex.Order || 'C'}</span>
+                    <h3 class="text-sm font-extrabold text-[#fefefe]">${ex.Exercise_Name}</h3>
+                  </div>
+                  <p class="text-xs text-zinc-400 mt-1">${ex.Target_Reps || ''} ${ex.Unit || 'min'}</p>
+                </div>
+                <span class="text-[10px] font-bold text-[#fbe116] uppercase">Cardio</span>
+              </div>
+              <button type="button" onclick="toggleCardioDone('${selectedDay}_${idx}')"
+                class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${done ? 'bg-[#f27e00] text-[#000000]' : 'bg-black border border-zinc-700 text-[#fefefe]'}">
+                ${done ? '✓ Cardio Done' : 'Mark Cardio Done'}
+              </button>
+            </div>
+          `;
+        }
+        const setsCount = Number(ex.Target_Sets) || 3;
+        const rowsHtml = Array.from({ length: setsCount }, (_, s) => `
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <span class="col-span-2 text-xs font-bold text-zinc-400">#${s + 1}</span>
+            <input data-ex="${idx}" data-set="${s + 1}" data-field="weight" type="text" placeholder="${ex.Default_Weight || 'kg'}" class="brand-input col-span-3 px-2 py-1.5 text-xs text-center" />
+            <input data-ex="${idx}" data-set="${s + 1}" data-field="reps" type="text" placeholder="${ex.Target_Reps || 'reps'}" class="brand-input col-span-3 px-2 py-1.5 text-xs text-center" />
+            <input data-ex="${idx}" data-set="${s + 1}" data-field="rpe" type="number" step="0.5" placeholder="RPE" class="brand-input col-span-4 px-2 py-1.5 text-xs text-center" />
+          </div>
+        `).join('');
+        return `
+          <div class="brand-card p-5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#f27e00] text-[#000000] text-[10px] font-extrabold">${ex.Order || idx + 1}</span>
+                  <h3 class="text-sm font-extrabold text-[#fefefe]">${ex.Exercise_Name}</h3>
+                </div>
+                <p class="text-xs text-zinc-400 mt-1">${setsCount} × ${ex.Target_Reps || ''} ${ex.Unit || 'reps'}</p>
+              </div>
+              ${ex.Demo_Video_URL ? `<a href="${ex.Demo_Video_URL}" target="_blank" class="px-2.5 py-1 rounded-lg bg-black border border-zinc-700 text-[10px] font-bold text-[#fbe116] shrink-0">▶ DEMO</a>` : ''}
+            </div>
+            <div class="space-y-2">${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCardioDone(key) {
+      cardioDoneMap[key] = !cardioDoneMap[key];
+      renderWorkoutExercises();
+    }
+
+    async function syncWorkout() {
+      const list = (appData.programs || []).filter(p => String(p.Day || '').trim() === selectedDay);
+      const sets = [];
+      list.forEach((ex, idx) => {
+        const isCardio = `${ex.Category || ''} ${ex.Session_Name || ''}`.toLowerCase().includes('cardio') || `${ex.Category || ''} ${ex.Session_Name || ''}`.toLowerCase().includes('hiit');
+        if (isCardio) {
+          if (cardioDoneMap[`${selectedDay}_${idx}`]) {
+            sets.push({ sessionName: ex.Session_Name || 'Cardio', order: ex.Order || 'C', exerciseName: ex.Exercise_Name, setNumber: 1, weight: '', reps: ex.Target_Reps || '1', completed: true });
+          }
+          return;
+        }
+        const setsCount = Number(ex.Target_Sets) || 3;
+        for (let s = 1; s <= setsCount; s++) {
+          const w = document.querySelector(`[data-ex="${idx}"][data-set="${s}"][data-field="weight"]`)?.value.trim() || '';
+          const r = document.querySelector(`[data-ex="${idx}"][data-set="${s}"][data-field="reps"]`)?.value.trim() || '';
+          const rpe = document.querySelector(`[data-ex="${idx}"][data-set="${s}"][data-field="rpe"]`)?.value.trim() || '';
+          if (w || r || rpe) {
+            sets.push({ sessionName: ex.Session_Name || 'Workout', order: ex.Order || '', exerciseName: ex.Exercise_Name, setNumber: s, weight: w, reps: r, rpe, completed: true });
+          }
+        }
+      });
+      if (!sets.length) {
+        showToast('Enter at least 1 set or mark cardio done');
+        return;
+      }
+      const btn = document.getElementById('btn-sync-workout');
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+      try {
+        await postPayload({ type: 'workout', sets, sessionNotes: document.getElementById('workout-session-notes').value.trim() });
+        document.getElementById('workout-saved-msg').textContent = `${sets.length} set(s) logged — great work!`;
+        document.getElementById('workout-saved-card').classList.remove('hidden');
+        showToast('Workout synced!');
+      } catch (e) {
+        showToast('Sync failed — check connection');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Finish & Sync to Sheet';
       }
     }
 
-    function setTrainingTrend(val) {
-      document.getElementById('wk-training-trend').value = val;
-      ['Up', 'Same', 'Down'].forEach(v => {
-        const btn = document.getElementById(`trend-${v.toLowerCase()}`);
-        btn.className = (v === val)
-          ? 'py-2 rounded-xl bg-[#f27e00] text-black text-xs font-extrabold'
-          : 'py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-400';
-      });
+    function hideWorkoutSaved() { document.getElementById('workout-saved-card').classList.add('hidden'); }
+    function hideWorkoutSavedAndGoHome() { hideWorkoutSaved(); switchTab('dashboard'); }
+
+    function renderWorkoutHistory() {
+      const container = document.getElementById('workout-history-list');
+      const hist = appData.workoutHistory || [];
+      if (!hist.length) {
+        container.innerHTML = `<div class="brand-card p-5 text-center text-xs text-zinc-400">No workouts logged yet.</div>`;
+        return;
+      }
+      container.innerHTML = hist.map(sess => `
+        <div class="brand-card p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-[#fefefe]">${sess.sessionName}</h3>
+            <span class="text-[11px] font-bold text-[#fbe116]">${sess.date}</span>
+          </div>
+          <div class="space-y-1 text-xs text-zinc-300">
+            ${(sess.exercises || []).map(ex => `<p><strong class="text-[#f27e00]">${ex.name}:</strong> ${ex.sets.map(s => `${s.weight || 'BW'}kg×${s.reps}`).join(', ')}</p>`).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
     function setFoodDayType(type) {
-      foodDayType = type;
+      currentFoodDayType = type;
       const isHigh = type === 'High';
-      document.getElementById('btn-food-high').className = `px-3.5 py-1.5 rounded-lg text-xs transition ${isHigh ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
-      document.getElementById('btn-food-low').className = `px-3.5 py-1.5 rounded-lg text-xs transition ${!isHigh ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
+      document.getElementById('btn-food-high').className = `px-3.5 py-1.5 rounded-lg text-xs transition ${isHigh ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
+      document.getElementById('btn-food-low').className = `px-3.5 py-1.5 rounded-lg text-xs transition ${!isHigh ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
       renderMealPlan();
     }
 
     function renderMealPlan() {
       const list = document.getElementById('meal-plan-list');
-      const items = (appData.mealPlan || []).filter(m => String(m.Day_Type || 'High').toLowerCase().includes(foodDayType.toLowerCase()));
-      if (!items.length) {
-        list.innerHTML = `<div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-5 text-center text-xs text-zinc-400">No ${foodDayType} Day meals added yet in your <strong>Meal_Plan</strong> sheet tab.</div>`;
+      const rows = (appData.mealPlan || []).filter(m => String(m.Day_Type || '').toLowerCase() === currentFoodDayType.toLowerCase());
+      if (!rows.length) {
+        list.innerHTML = `<div class="brand-card p-5 text-center text-xs text-zinc-400">No meals set for ${currentFoodDayType} Day.</div>`;
         return;
       }
-      const grouped = {};
-      items.forEach(item => {
-        const meal = item.Meal_Name || 'Meal';
-        if (!grouped[meal]) grouped[meal] = [];
-        grouped[meal].push(item);
-      });
-      list.innerHTML = Object.keys(grouped).map(meal => {
-        const rows = grouped[meal].map(r => `<div class="flex justify-between text-xs py-1 border-b border-zinc-900 last:border-0"><span class="text-[#fefefe]">${r.Food_Item || ''} <span class="text-zinc-500">(${r.Quantity || ''})</span></span><span class="text-[#fbe116] font-semibold">Opt ${r.Option || 1}</span></div>`).join('');
-        return `<div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-2"><h3 class="text-xs font-bold uppercase tracking-wider text-[#f27e00]">${meal}</h3>${rows}</div>`;
-      }).join('');
-    }
-
-    function renderWorkoutHistory() {
-      const list = document.getElementById('workout-history-list');
-      const hist = appData.workoutHistory || [];
-      if (!hist.length) {
-        list.innerHTML = `<div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-5 text-center text-xs text-zinc-400">No logged workouts yet.</div>`;
-        return;
-      }
-      list.innerHTML = hist.map(sess => `
-        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-[#fefefe]">${sess.sessionName}</h3>
-            <span class="text-[11px] text-zinc-400">${sess.date}</span>
+      list.innerHTML = rows.map(m => `
+        <div class="brand-card p-4 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase text-[#fbe116]">${m.Meal_Name || 'Meal'} • Option ${m.Option || '1'}</p>
+            <p class="text-sm font-bold text-[#fefefe]">${m.Food_Item || ''}</p>
+            <p class="text-xs text-zinc-400">${m.Quantity || ''}</p>
           </div>
-          ${(sess.exercises || []).map(ex => `<p class="text-xs text-zinc-300"><strong class="text-[#f27e00]">${ex.name}:</strong> ${(ex.sets || []).map(s => `${s.weight}kg×${s.reps}`).join(', ')}</p>`).join('')}
+          <span class="text-xs font-extrabold text-[#f27e00]">${m.Calories ? m.Calories + ' kcal' : ''}</span>
         </div>
       `).join('');
     }
 
-    function renderWorkoutTab() {
-      const programs = appData.programs || [];
-      const days = [...new Set(programs.map(p => String(p.Day || '').trim()).filter(Boolean))];
-      if (days.length && !days.includes(selectedDay)) selectedDay = days[0];
+    function setDailyLogDate(mode) {
+      dailyDateMode = mode;
+      const isToday = mode === 'today';
+      document.getElementById('btn-dl-today').className = `px-3 py-1 rounded-lg text-[11px] transition ${isToday ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
+      document.getElementById('btn-dl-yesterday').className = `px-3 py-1 rounded-lg text-[11px] transition ${!isToday ? 'font-extrabold bg-[#f27e00] text-[#000000]' : 'font-bold text-zinc-400'}`;
 
-      document.getElementById('workout-days-bar').innerHTML = days.map(d => `
-        <button type="button" onclick="selectedDay='${d}'; renderWorkoutTab()" class="px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition ${d === selectedDay ? 'bg-[#f27e00] text-black font-extrabold' : 'bg-zinc-950 border border-zinc-800 text-zinc-400 font-semibold'}">${d}</button>
-      `).join('');
+      const d = new Date();
+      if (!isToday) d.setDate(d.getDate() - 1);
+      const key = formatDateDMY(d);
+      const row = (appData.dailyLogsByDate && appData.dailyLogsByDate[key]) || null;
 
-      const dayExercises = programs.filter(p => String(p.Day || '').trim() === selectedDay);
-      const list = document.getElementById('workout-exercises-list');
-      if (!dayExercises.length) {
-        list.innerHTML = `<div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-5 text-center text-xs text-zinc-400">Rest Day — no session scheduled.</div>`;
-        return;
-      }
-
-      list.innerHTML = dayExercises.map((ex, idx) => {
-        const catStr = `${ex.Category || ''} ${ex.Session_Name || ''}`.toLowerCase();
-        const isCardio = catStr.includes('cardio') || catStr.includes('hiit');
-        const demoBtn = ex.Demo_Video_URL ? `<a href="${ex.Demo_Video_URL}" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#fbe116] text-black text-[10px] font-extrabold shrink-0">▶ DEMO</a>` : '';
-
-        if (isCardio) {
-          return `
-            <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3" data-cardio-idx="${idx}" data-session="${ex.Session_Name || ''}" data-order="${ex.Order || ''}" data-name="${ex.Exercise_Name || ''}">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded bg-[#f27e00]/20 text-[#f27e00] text-[10px] font-extrabold">${ex.Order || idx + 1}</span>
-                    <h3 class="text-sm font-bold text-[#fefefe]">${ex.Exercise_Name}</h3>
-                  </div>
-                  <p class="text-[11px] text-zinc-400 mt-0.5">${ex.Target_Reps || '--'} ${ex.Unit || 'mins'} • Cardio</p>
-                </div>
-                ${demoBtn}
-              </div>
-              ${ex.Coach_Notes ? `<p class="text-[11px] text-[#fbe116] bg-black rounded-lg px-2.5 py-1.5 border border-zinc-900"><strong>Note:</strong> ${ex.Coach_Notes}</p>` : ''}
-              <button type="button" onclick="toggleCardioDone(this)" data-done="false" class="cardio-done-btn w-full py-2.5 rounded-xl bg-black border border-zinc-800 text-zinc-400 text-xs font-extrabold transition">Mark Cardio Done</button>
-            </div>`;
-        }
-
-        const key = String(ex.Exercise_Name || '').trim().toLowerCase();
-        const prev = (appData.lastLogs || {})[key] || {};
-        let bestTxt = '';
-        Object.values(prev).forEach(s => {
-          const w = Number(s.weight), r = Number(s.reps);
-          if (!isNaN(w) && !isNaN(r) && w > 0) bestTxt = `Best: ${w}kg × ${r}`;
-        });
-        const sets = Math.max(1, Number(ex.Target_Sets) || 3);
-        const setRows = Array.from({ length: sets }, (_, i) => {
-          const sn = i + 1;
-          const p = prev[sn] || {};
-          return `
-            <div class="grid grid-cols-12 gap-1.5 items-center" data-ex-idx="${idx}" data-set="${sn}" data-session="${ex.Session_Name || ''}" data-order="${ex.Order || ''}" data-name="${ex.Exercise_Name || ''}">
-              <span class="col-span-2 text-[11px] font-bold text-zinc-400">#${sn}</span>
-              <input type="number" step="0.5" placeholder="${p.weight || ex.Default_Weight || 'kg'}" class="col-span-4 set-weight rounded-lg bg-black border border-zinc-800 px-2 py-2 text-xs text-center text-[#fefefe] outline-none focus:border-[#f27e00]" />
-              <input type="number" placeholder="${p.reps || ex.Target_Reps || 'reps'}" class="col-span-3 set-reps rounded-lg bg-black border border-zinc-800 px-2 py-2 text-xs text-center text-[#fefefe] outline-none focus:border-[#f27e00]" />
-              <input type="number" step="0.5" placeholder="RPE" class="col-span-3 set-rpe rounded-lg bg-black border border-zinc-800 px-2 py-2 text-xs text-center text-[#fbe116] outline-none focus:border-[#fbe116]" />
-            </div>`;
-        }).join('');
-
-        return `
-          <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded bg-[#f27e00]/20 text-[#f27e00] text-[10px] font-extrabold">${ex.Order || idx + 1}</span>
-                  <h3 class="text-sm font-bold text-[#fefefe]">${ex.Exercise_Name}</h3>
-                </div>
-                <p class="text-[11px] text-zinc-400 mt-0.5">${sets} sets × ${ex.Target_Reps || '--'} ${bestTxt ? `• <span class="text-[#fbe116] font-semibold">${bestTxt}</span>` : ''}</p>
-              </div>
-              ${demoBtn}
-            </div>
-            ${ex.Coach_Notes ? `<p class="text-[11px] text-[#fbe116] bg-black rounded-lg px-2.5 py-1.5 border border-zinc-900"><strong>Note:</strong> ${ex.Coach_Notes}</p>` : ''}
-            <div class="space-y-1.5">${setRows}</div>
-          </div>`;
-      }).join('');
-    }
-
-    function toggleCardioDone(btn) {
-      const done = btn.dataset.done === 'true';
-      btn.dataset.done = String(!done);
-      btn.textContent = !done ? '✓ Cardio Done' : 'Mark Cardio Done';
-      btn.className = `cardio-done-btn w-full py-2.5 rounded-xl text-xs font-extrabold transition ${!done ? 'bg-[#f27e00] text-black' : 'bg-black border border-zinc-800 text-zinc-400'}`;
-    }
-
-    function resetWorkoutSavedCard() {
-      document.getElementById('workout-saved-card').classList.add('hidden');
-      document.getElementById('workout-active-container').classList.remove('hidden');
-    }
-
-    function renderPhotoComparison() {
-      const cardsEl = document.getElementById('compare-cards');
-      const url = appData.latestPhotosUrl || '';
-      if (!url) {
-        cardsEl.innerHTML = `<div class="col-span-2 rounded-xl bg-black border border-zinc-800 p-4 text-center text-xs text-zinc-400">No Drive photo folders saved yet.</div>`;
-        return;
-      }
-      const makeCard = (label) => `
-        <a href="${url}" target="_blank" class="rounded-xl bg-black border border-zinc-800 hover:border-[#f27e00] p-4 text-center space-y-1 transition">
-          <p class="text-xs font-bold text-[#fbe116]">${label}</p>
-          <p class="text-[11px] text-zinc-400">Open Drive Folder →</p>
-        </a>`;
-      cardsEl.innerHTML = makeCard('Week A') + makeCard('Week B');
-    }
-
-    function handlePhotoSelected(label, input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        pendingPhotos[label] = reader.result;
-        const st = document.getElementById(`photo-status-${label}`);
-        if (st) { st.textContent = 'Ready ✓'; st.className = 'text-[10px] font-bold text-[#f27e00]'; }
+      const setField = (id, val) => {
+        const el = document.getElementById(id);
+        el.value = val !== undefined && val !== null ? val : '';
+        el.classList.toggle('saved-tint', el.value !== '');
       };
-      reader.readAsDataURL(file);
+      setField('dl-bw', row ? row.Bodyweight_kg : '');
+      setField('dl-steps', row ? row.Steps : '');
+      setField('dl-water', row ? row.Hydration_L : '');
+      setField('dl-notes', row ? row.Client_Notes : '');
+      dlSleep = row ? Number(row.Sleep_1_to_5) || 0 : 0;
+      dlStress = row ? Number(row.Stress_1_to_5) || 0 : 0;
+      dailyTrained = row ? Boolean(row.Trained === true || String(row.Trained).toUpperCase() === 'TRUE') : false;
+      updateTrainedUI();
+      renderDailyRatingButtons();
     }
 
-    function renderDashboard() {
-      const c = appData.client || {};
-      const stats = appData.weeklyStats || {};
-      const programs = appData.programs || [];
-      const todayName = WEEKDAYS[new Date().getDay()];
-      document.getElementById('client-greeting').textContent = `Hi, ${String(c.Name || 'Client').split(' ')[0]}`;
-      document.getElementById('badge-goal').textContent = `🎯 ${c.Goal || 'Goal'}`;
-      document.getElementById('badge-streak').textContent = `🔥 ${stats.streak || 0}-day streak`;
-      document.getElementById('target-steps').textContent = Number(c.Step_Target || 10000).toLocaleString();
-      document.getElementById('target-water').textContent = `${c.Hydration_L || 3.5}L`;
+    function toggleDailyTrained() {
+      dailyTrained = !dailyTrained;
+      updateTrainedUI();
+    }
 
-      // Goal Date Countdown
-      const cd = document.getElementById('badge-goal-countdown');
-      if (c.Goal_Date) {
-        const diffDays = Math.ceil((new Date(c.Goal_Date) - new Date()) / (1000 * 60 * 60 * 24));
-        if (!isNaN(diffDays) && diffDays >= 0) {
-          const wks = Math.floor(diffDays / 7);
-          cd.textContent = `⏳ ${wks}w ${diffDays % 7}d to goal`;
-          cd.classList.remove('hidden');
-        }
-      }
+    function updateTrainedUI() {
+      const btn = document.getElementById('btn-dl-trained');
+      const lbl = document.getElementById('dl-trained-label');
+      btn.className = `w-full py-2.5 px-4 rounded-xl text-xs font-extrabold flex items-center justify-between transition ${dailyTrained ? 'bg-[#f27e00] text-[#000000]' : 'bg-black border border-zinc-800 text-zinc-300'}`;
+      lbl.className = dailyTrained ? 'text-[#000000]' : 'text-[#fbe116]';
+      lbl.textContent = dailyTrained ? '✓ Done' : 'Tap if done';
+    }
 
-      // Key Dates
-      const kdBox = document.getElementById('key-dates-container');
-      const kd = appData.keyDates || [];
-      if (kd.length) {
-        kdBox.innerHTML = kd.map(k => `<div class="rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 flex justify-between items-center text-xs"><span class="font-bold text-[#fefefe]">${k.Title}</span><span class="text-[#fbe116] font-semibold">${k.Date}</span></div>`).join('');
-        kdBox.classList.remove('hidden');
-      } else {
-        kdBox.classList.add('hidden');
-      }
-
-      // Coach Feedback
-      const fbCard = document.getElementById('coach-feedback-card');
-      if (appData.latestFeedback && appData.latestFeedback.Coach_Feedback) {
-        document.getElementById('coach-feedback-text').textContent = appData.latestFeedback.Coach_Feedback;
-        fbCard.classList.remove('hidden');
-      } else {
-        fbCard.classList.add('hidden');
-      }
-
-      // Weekly Split (Full 7 Days, Monday -> Sunday)
-      const splitMap = {};
-      programs.forEach(p => { if (p.Day && !splitMap[p.Day]) splitMap[p.Day] = p.Session_Name || 'Workout'; });
-      const orderedDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
-      // Sync Next Session hero card with Weekly Split
-      const nextSessionNameEl = document.getElementById('next-session-name');
-      const nextSessionDayEl = document.getElementById('next-session-day');
-      if (nextSessionNameEl && nextSessionDayEl) {
-        if (splitMap[todayName]) {
-          nextSessionNameEl.textContent = splitMap[todayName];
-          nextSessionDayEl.textContent = 'Planned for Today';
-          selectedDay = todayName;
-        } else {
-          const todayIdx = orderedDays.indexOf(todayName);
-          let nextDay = null;
-          for (let offset = 1; offset < 7; offset++) {
-            const candidate = orderedDays[(todayIdx + offset) % 7];
-            if (splitMap[candidate]) { nextDay = candidate; break; }
-          }
-          if (nextDay) {
-            nextSessionNameEl.textContent = splitMap[nextDay];
-            nextSessionDayEl.textContent = `Next up • ${nextDay}`;
-            selectedDay = nextDay;
-          } else {
-            nextSessionNameEl.textContent = 'Rest Day';
-            nextSessionDayEl.textContent = 'No sessions scheduled';
-          }
-        }
-      }
-
-      document.getElementById('weekly-split-list').innerHTML = orderedDays.map(d => {
-        const session = splitMap[d] || 'Rest Day';
-        const isRest = !splitMap[d];
-        return `
-        <div class="flex justify-between py-2">
-          <span class="${d === todayName ? 'text-[#f27e00] font-bold' : (isRest ? 'text-zinc-500' : 'text-zinc-300')}">${d}</span>
-          <span class="${isRest ? 'text-zinc-500 italic' : 'text-[#fefefe] font-medium'}">${session}</span>
-        </div>`;
+    function renderButtonRow(id, max, current, onClickExpr) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = Array.from({ length: max }, (_, i) => {
+        const v = i + 1;
+        return `<button type="button" onclick="${onClickExpr}(${v})" class="py-2 rounded-lg text-xs transition ${v === current ? 'bg-[#f27e00] text-[#000000] font-extrabold' : 'bg-black border border-zinc-800 text-zinc-400 font-bold'}">${v}</button>`;
       }).join('');
-
-      // Hide Food tab if Meal_Plan is empty
-      const hasMealPlan = (appData.mealPlan || []).length > 0;
-      const foodNav = document.getElementById('nav-food');
-      const navGrid = document.getElementById('bottom-nav-grid');
-      if (foodNav && navGrid) {
-        foodNav.classList.toggle('hidden', !hasMealPlan);
-        navGrid.classList.toggle('grid-cols-5', hasMealPlan);
-        navGrid.classList.toggle('grid-cols-4', !hasMealPlan);
-      }
-
-      // Supplements
-      const sups = appData.supplements || [];
-      document.getElementById('supplements-list').innerHTML = sups.map(s => `
-        <div class="rounded-xl bg-black border border-zinc-800 px-3 py-2.5 flex justify-between items-center text-xs">
-          <div>
-            <p class="font-bold text-[#fefefe]">${s.Supplement_Name}</p>
-            <p class="text-zinc-400 text-[11px]">${s.Dosage || ''} • ${s.When_To_Take || ''}</p>
-          </div>
-          ${s.Product_URL ? `<a href="${s.Product_URL}" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#f27e00] text-black text-[10px] font-extrabold">Buy</a>` : ''}
-        </div>`).join('') || '<p class="text-xs text-zinc-500">No supplements listed.</p>';
-
-      // Progress Summary
-      document.getElementById('prog-avg-bw').textContent = stats.avgBw ? `${stats.avgBw.toFixed(1)}kg` : '--';
-      document.getElementById('prog-avg-steps').textContent = stats.stepAvg ? stats.stepAvg.toLocaleString() : '--';
-      document.getElementById('prog-sessions').textContent = `${stats.workoutsDone || 0}/${stats.workoutsTarget || 0}`;
-
-      setDayMode('TD');
-      renderWorkoutTab();
-      renderMealPlan();
-      renderPhotoComparison();
-      populateDailyLogForDate();
     }
 
-    async function fetchData() {
-      const apiUrl = localStorage.getItem('shc_api_url') || '';
-      const clientId = localStorage.getItem('shc_client_id') || 'SHC_01';
-      if (!apiUrl) { renderDashboard(); return; }
-
-      const overlay = document.getElementById('loading-overlay');
-      overlay.classList.remove('hidden');
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
-      try {
-        const res = await fetch(`${apiUrl}?clientId=${encodeURIComponent(clientId)}`, { signal: controller.signal });
-        const json = await res.json();
-        if (json.status === 'ok') {
-          appData = json;
-          renderDashboard();
-        }
-      } catch (e) {
-        showToast('Using offline preview data');
-        renderDashboard();
-      } finally {
-        clearTimeout(timeout);
-        overlay.classList.add('hidden');
-      }
+    function renderDailyRatingButtons() {
+      renderButtonRow('dl-sleep-btns', 5, dlSleep, 'setDlSleep');
+      renderButtonRow('dl-stress-btns', 5, dlStress, 'setDlStress');
     }
+    function setDlSleep(v) { dlSleep = v; renderDailyRatingButtons(); }
+    function setDlStress(v) { dlStress = v; renderDailyRatingButtons(); }
 
-    async function postPayload(payload) {
-      const apiUrl = localStorage.getItem('shc_api_url') || '';
-      const clientId = localStorage.getItem('shc_client_id') || 'SHC_01';
-      if (!apiUrl) { showToast('Saved locally (connect API URL in Settings)'); return { status: 'ok' }; }
-      const res = await fetch(apiUrl, { method: 'POST', body: JSON.stringify({ clientId, ...payload }) });
-      return res.json();
+    function renderWeeklyRatingButtons() {
+      renderButtonRow('wk-overall-btns', 10, wkOverall, 'setWkOverall');
+      renderButtonRow('wk-energy-btns', 10, wkEnergy, 'setWkEnergy');
+      renderButtonRow('wk-digestion-btns', 10, wkDigestion, 'setWkDigestion');
+      renderButtonRow('wk-hunger-btns', 10, wkHunger, 'setWkHunger');
+      renderButtonRow('wk-stress-btns', 10, wkStress, 'setWkStress');
     }
+    function setWkOverall(v) { wkOverall = v; renderWeeklyRatingButtons(); }
+    function setWkEnergy(v) { wkEnergy = v; renderWeeklyRatingButtons(); }
+    function setWkDigestion(v) { wkDigestion = v; renderWeeklyRatingButtons(); }
+    function setWkHunger(v) { wkHunger = v; renderWeeklyRatingButtons(); }
+    function setWkStress(v) { wkStress = v; renderWeeklyRatingButtons(); }
 
-    async function syncWorkout() {
-      const rows = Array.from(document.querySelectorAll('[data-ex-idx]'));
-      const sets = [];
-      rows.forEach(r => {
-        const w = r.querySelector('.set-weight')?.value;
-        const reps = r.querySelector('.set-reps')?.value;
-        const rpe = r.querySelector('.set-rpe')?.value;
-        if (w || reps) {
-          sets.push({ sessionName: r.dataset.session, order: r.dataset.order, exerciseName: r.dataset.name, setNumber: Number(r.dataset.set), weight: w, reps, rpe, completed: true });
-        }
+    function setTrainingTrend(val) {
+      wkTrainingTrend = val;
+      ['Up', 'Same', 'Down'].forEach(t => {
+        document.getElementById(`trend-${t}`).className = `py-2 rounded-lg text-xs transition ${t === val ? 'bg-[#f27e00] text-[#000000] font-extrabold' : 'bg-black border border-zinc-800 text-zinc-400 font-bold'}`;
       });
-      document.querySelectorAll('[data-cardio-idx]').forEach(c => {
-        const btn = c.querySelector('.cardio-done-btn');
-        if (btn && btn.dataset.done === 'true') {
-          sets.push({ sessionName: c.dataset.session, order: c.dataset.order, exerciseName: c.dataset.name, setNumber: 1, weight: 'Cardio', reps: 'Done', rpe: '', completed: true });
-        }
-      });
-      if (!sets.length) { showToast('Enter at least one set or mark cardio done'); return; }
-      const sessionNotes = document.getElementById('wk-session-notes')?.value || '';
-      await postPayload({ type: 'workout', sets, sessionNotes });
-      document.getElementById('workout-active-container').classList.add('hidden');
-      document.getElementById('workout-saved-title').textContent = `${sets.length} Set${sets.length > 1 ? 's' : ''} Logged!`;
-      document.getElementById('workout-saved-card').classList.remove('hidden');
     }
 
     async function submitDailyLog(e) {
       e.preventDefault();
       const d = new Date();
-      if (dailyLogDateMode === 'yesterday') d.setDate(d.getDate() - 1);
-      await postPayload({
-        type: 'daily_log',
-        date: formatDateDMY(d),
-        bodyweight: document.getElementById('dl-bw').value,
-        steps: document.getElementById('dl-steps').value,
-        hydration: document.getElementById('dl-water').value,
-        sleep: document.getElementById('dl-sleep').value,
-        stress: document.getElementById('dl-stress').value,
-        notes: document.getElementById('dl-notes').value,
-        trained: dailyTrained
-      });
-      showToast('Daily log saved!');
+      if (dailyDateMode === 'yesterday') d.setDate(d.getDate() - 1);
+      const dateStr = formatDateDMY(d);
+      const btn = document.getElementById('btn-save-daily');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        await postPayload({
+          type: 'daily_log',
+          date: dateStr,
+          bodyweight: document.getElementById('dl-bw').value,
+          steps: document.getElementById('dl-steps').value,
+          hydration: document.getElementById('dl-water').value,
+          sleep: dlSleep || '',
+          stress: dlStress || '',
+          notes: document.getElementById('dl-notes').value.trim(),
+          trained: dailyTrained
+        });
+        showToast(`Saved for ${dailyDateMode === 'today' ? 'Today' : 'Yesterday'}!`);
+      } catch (err) {
+        showToast('Failed to save daily log');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save Daily Log';
+      }
+    }
+
+    function handlePhotoPick(e, label) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pickedPhotos[label] = reader.result;
+        document.getElementById(`lbl-photo-${label}`).textContent = `✓ ${label}`;
+      };
+      reader.readAsDataURL(file);
     }
 
     async function submitWeeklyCheckIn(e) {
       e.preventDefault();
-      await postPayload({
-        type: 'weekly_checkin',
-        waist: document.getElementById('wk-waist').value,
-        hips: document.getElementById('wk-hips').value,
-        thighs: document.getElementById('wk-thighs').value,
-        arms: document.getElementById('wk-arms').value,
-        overallWeek: document.getElementById('wk-overall').value,
-        energy: document.getElementById('wk-energy').value,
-        digestion: document.getElementById('wk-digestion').value,
-        hunger: document.getElementById('wk-hunger').value,
-        stress: document.getElementById('wk-stress').value,
-        trainingTrend: document.getElementById('wk-training-trend').value,
-        wins: document.getElementById('wk-wins').value,
-        nextWeekGoals: document.getElementById('wk-next-goals').value,
-        coachSupport: document.getElementById('wk-coach-support').value,
-        questionsOrUnsure: document.getElementById('wk-questions').value,
-        photos: pendingPhotos
-      });
-      pendingPhotos = {};
-      showToast('Weekly check-in submitted!');
+      const btn = document.getElementById('btn-submit-weekly');
+      btn.disabled = true; btn.textContent = 'Submitting...';
+      try {
+        await postPayload({
+          type: 'weekly_checkin',
+          avgBw: appData.weeklyStats?.avgBw ? Number(appData.weeklyStats.avgBw).toFixed(1) : '',
+          stepAvg: appData.weeklyStats?.stepAvg || '',
+          waist: document.getElementById('wk-waist').value,
+          hips: document.getElementById('wk-hips').value,
+          thighs: document.getElementById('wk-thighs').value,
+          arms: document.getElementById('wk-arms').value,
+          overallWeek: wkOverall || '',
+          energy: wkEnergy || '',
+          digestion: wkDigestion || '',
+          hunger: wkHunger || '',
+          stress: wkStress || '',
+          trainingTrend: wkTrainingTrend,
+          wins: document.getElementById('wk-wins').value.trim(),
+          nextWeekGoals: document.getElementById('wk-goals').value.trim(),
+          coachSupport: document.getElementById('wk-support').value.trim(),
+          questionsOrUnsure: document.getElementById('wk-unsure').value.trim(),
+          photos: pickedPhotos
+        });
+        showToast('Weekly Check-In Submitted!');
+      } catch (err) {
+        showToast('Check-in failed');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Submit Weekly Check-In';
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      buildRatingButtons('dl-sleep-btns', 'dl-sleep', 5);
-      buildRatingButtons('dl-stress-btns', 'dl-stress', 5);
-      buildRatingButtons('wk-overall-btns', 'wk-overall', 10);
-      buildRatingButtons('wk-energy-btns', 'wk-energy', 10);
-      buildRatingButtons('wk-digestion-btns', 'wk-digestion', 10);
-      buildRatingButtons('wk-hunger-btns', 'wk-hunger', 10);
-      buildRatingButtons('wk-stress-btns', 'wk-stress', 10);
-      fetchData();
-    });
+    function renderProgress() {
+      const ws = appData.weeklyStats || {};
+      document.getElementById('prog-avg-bw').textContent = ws.avgBw ? `${Number(ws.avgBw).toFixed(1)} kg` : '--';
+      document.getElementById('prog-avg-steps').textContent = ws.stepAvg ? Number(ws.stepAvg).toLocaleString() : '--';
+      const lastPhotosLink = document.getElementById('last-photos-link');
+      if (appData.latestPhotosUrl) {
+        lastPhotosLink.href = appData.latestPhotosUrl;
+        lastPhotosLink.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('load', fetchData);
   </script>
 </body>
 </html>
