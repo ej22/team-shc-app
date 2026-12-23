@@ -846,6 +846,33 @@
       const splitMap = {};
       programs.forEach(p => { if (p.Day && !splitMap[p.Day]) splitMap[p.Day] = p.Session_Name || 'Workout'; });
       const orderedDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+      // Sync Next Session hero card with Weekly Split
+      const nextSessionNameEl = document.getElementById('next-session-name');
+      const nextSessionDayEl = document.getElementById('next-session-day');
+      if (nextSessionNameEl && nextSessionDayEl) {
+        if (splitMap[todayName]) {
+          nextSessionNameEl.textContent = splitMap[todayName];
+          nextSessionDayEl.textContent = 'Planned for Today';
+          selectedDay = todayName;
+        } else {
+          const todayIdx = orderedDays.indexOf(todayName);
+          let nextDay = null;
+          for (let offset = 1; offset < 7; offset++) {
+            const candidate = orderedDays[(todayIdx + offset) % 7];
+            if (splitMap[candidate]) { nextDay = candidate; break; }
+          }
+          if (nextDay) {
+            nextSessionNameEl.textContent = splitMap[nextDay];
+            nextSessionDayEl.textContent = `Next up • ${nextDay}`;
+            selectedDay = nextDay;
+          } else {
+            nextSessionNameEl.textContent = 'Rest Day';
+            nextSessionDayEl.textContent = 'No sessions scheduled';
+          }
+        }
+      }
+
       document.getElementById('weekly-split-list').innerHTML = orderedDays.map(d => {
         const session = splitMap[d] || 'Rest Day';
         const isRest = !splitMap[d];
