@@ -7,12 +7,12 @@
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#020617" />
+  <meta name="theme-color" content="#000000" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
-      background-color: #020617;
-      color: #f8fafc;
+      background-color: #000000;
+      color: #fefefe;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
@@ -20,16 +20,16 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 pb-24">
+<body class="min-h-screen flex flex-col bg-black text-[#fefefe] pb-24">
 
   <!-- LOADING OVERLAY -->
-  <div id="app-loader" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
-    <div class="w-9 h-9 border-4 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin"></div>
-    <p id="app-loader-text" class="text-xs font-bold tracking-wide text-slate-300">Loading your plan...</p>
+  <div id="app-loader" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+    <div class="w-9 h-9 border-4 border-[#f27e00]/30 border-t-[#f27e00] rounded-full animate-spin"></div>
+    <p id="app-loader-text" class="text-xs font-bold tracking-wide text-[#fefefe]">Loading your plan...</p>
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white shadow-2xl"></div>
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-950 border border-[#f27e00]/50 text-xs font-bold text-[#fefefe] shadow-2xl"></div>
 
   <!-- MAIN CONTENT -->
   <main class="flex-1 w-full max-w-md mx-auto px-4 pt-5 space-y-4">
@@ -40,94 +40,94 @@
       <!-- Header Greeting -->
       <div class="flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <p class="text-[10px] font-black uppercase tracking-widest text-emerald-400">Team SHC</p>
-          <h1 id="client-greeting" class="text-xl font-black text-white truncate">Welcome Back</h1>
+          <p class="text-[10px] font-black uppercase tracking-widest text-[#fbe116]">Team SHC</p>
+          <h1 id="client-greeting" class="text-xl font-black text-[#fefefe] truncate">Welcome Back</h1>
           <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-            <span id="client-goal-pill" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300">Fat Loss</span>
-            <span id="client-goal-countdown" class="hidden px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-[10px] font-bold text-sky-300"></span>
-            <span id="client-streak-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">🔥 0-day streak</span>
+            <span id="client-goal-pill" class="px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] font-bold text-[#fefefe]">Fat Loss</span>
+            <span id="client-goal-countdown" class="hidden px-2 py-0.5 rounded-full bg-[#fbe116]/15 border border-[#fbe116]/30 text-[10px] font-bold text-[#fbe116]"></span>
+            <span id="client-streak-badge" class="hidden px-2 py-0.5 rounded-full bg-[#f27e00]/15 border border-[#f27e00]/30 text-[10px] font-bold text-[#f27e00]">🔥 0-day streak</span>
           </div>
         </div>
         <div id="client-initials" ondblclick="openApiSettings()" title="Double-tap for Sheet Settings"
-          class="w-11 h-11 rounded-2xl bg-black border border-slate-700 flex items-center justify-center overflow-hidden p-1 text-sm font-black text-emerald-400 cursor-pointer select-none shrink-0 hover:border-emerald-500/50 transition">
+          class="w-11 h-11 rounded-2xl bg-black border border-zinc-800 flex items-center justify-center overflow-hidden p-1 text-sm font-black text-[#f27e00] cursor-pointer select-none shrink-0 hover:border-[#f27e00]/60 transition">
           <img src="logo.png" alt="SH Coaching" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
           <span class="hidden">SH</span>
         </div>
       </div>
 
       <!-- Coach Feedback Banner -->
-      <div id="coach-feedback-banner" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 space-y-1">
-        <p class="text-[10px] font-black uppercase tracking-widest text-emerald-400">Latest Coach Feedback</p>
-        <p id="coach-feedback-text" class="text-xs text-slate-200 leading-relaxed"></p>
+      <div id="coach-feedback-banner" class="hidden rounded-2xl bg-[#f27e00]/10 border border-[#f27e00]/40 p-3.5 space-y-1">
+        <p class="text-[10px] font-black uppercase tracking-widest text-[#fbe116]">Latest Coach Feedback</p>
+        <p id="coach-feedback-text" class="text-xs text-[#fefefe] leading-relaxed"></p>
       </div>
 
       <!-- Today's Session CTA -->
-      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex items-center justify-between gap-3">
+      <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 flex items-center justify-between gap-3">
         <div>
-          <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Next Session</p>
-          <p id="dash-today-session" class="text-sm font-extrabold text-white mt-0.5">Upper Body A</p>
+          <p class="text-[10px] font-black uppercase tracking-widest text-[#fbe116]">Next Session</p>
+          <p id="dash-today-session" class="text-sm font-extrabold text-[#fefefe] mt-0.5">Upper Body A</p>
         </div>
-        <button type="button" onclick="openTodaySession()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition shrink-0">
+        <button type="button" onclick="openTodaySession()" class="px-4 py-2 rounded-xl bg-[#f27e00] hover:bg-[#ff8f1a] text-black text-xs font-black transition shrink-0">
           Start Workout
         </button>
       </div>
 
       <!-- Daily Macros (TD / RD Toggle) -->
-      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+      <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Daily Targets</h2>
-          <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800">
-            <button type="button" id="btn-mode-td" onclick="setDayMode('TD')" class="px-2.5 py-1 rounded-md text-[10px] font-black bg-emerald-500 text-slate-950 transition">TD</button>
-            <button type="button" id="btn-mode-rd" onclick="setDayMode('RD')" class="px-2.5 py-1 rounded-md text-[10px] font-black text-slate-400 transition">RD</button>
+          <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Daily Targets</h2>
+          <div class="flex bg-black p-0.5 rounded-lg border border-zinc-800">
+            <button type="button" id="btn-mode-td" onclick="setDayMode('TD')" class="px-2.5 py-1 rounded-md text-[10px] font-black bg-[#f27e00] text-black transition">TD</button>
+            <button type="button" id="btn-mode-rd" onclick="setDayMode('RD')" class="px-2.5 py-1 rounded-md text-[10px] font-black text-zinc-400 transition">RD</button>
           </div>
         </div>
         <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
-            <p class="text-[10px] text-slate-400 font-bold">KCAL</p>
-            <p id="macro-kcal" class="text-sm font-black text-white mt-0.5">2000</p>
+          <div class="rounded-xl bg-black border border-zinc-800 p-2.5">
+            <p class="text-[10px] text-zinc-400 font-bold">KCAL</p>
+            <p id="macro-kcal" class="text-sm font-black text-[#fefefe] mt-0.5">2000</p>
           </div>
-          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
-            <p class="text-[10px] text-slate-400 font-bold">PRO</p>
-            <p id="macro-pro" class="text-sm font-black text-emerald-400 mt-0.5">180g</p>
+          <div class="rounded-xl bg-black border border-zinc-800 p-2.5">
+            <p class="text-[10px] text-zinc-400 font-bold">PRO</p>
+            <p id="macro-pro" class="text-sm font-black text-[#f27e00] mt-0.5">180g</p>
           </div>
-          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
-            <p class="text-[10px] text-slate-400 font-bold">CARB</p>
-            <p id="macro-carb" class="text-sm font-black text-sky-400 mt-0.5">175g</p>
+          <div class="rounded-xl bg-black border border-zinc-800 p-2.5">
+            <p class="text-[10px] text-zinc-400 font-bold">CARB</p>
+            <p id="macro-carb" class="text-sm font-black text-[#fbe116] mt-0.5">175g</p>
           </div>
-          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
-            <p class="text-[10px] text-slate-400 font-bold">FAT</p>
-            <p id="macro-fat" class="text-sm font-black text-amber-400 mt-0.5">65g</p>
+          <div class="rounded-xl bg-black border border-zinc-800 p-2.5">
+            <p class="text-[10px] text-zinc-400 font-bold">FAT</p>
+            <p id="macro-fat" class="text-sm font-black text-[#fefefe] mt-0.5">65g</p>
           </div>
         </div>
-        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-          <span>Steps Target: <strong id="target-steps" class="text-slate-200">10,000</strong></span>
-          <span>Hydration: <strong id="target-hydration" class="text-slate-200">3.5L</strong></span>
+        <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
+          <span>Steps Target: <strong id="target-steps" class="text-[#fefefe]">10,000</strong></span>
+          <span>Hydration: <strong id="target-hydration" class="text-[#fefefe]">3.5L</strong></span>
         </div>
       </div>
 
       <!-- Weekly Split (Full 7 Days) -->
-      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2">
-        <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Weekly Split</h2>
+      <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-2">
+        <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Weekly Split</h2>
         <div id="weekly-split-list" class="text-xs space-y-1"></div>
       </div>
 
       <!-- Daily Supplements -->
-      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2.5">
-        <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Daily Supplements</h2>
+      <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-2.5">
+        <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Daily Supplements</h2>
         <div id="supplements-list" class="space-y-2"></div>
       </div>
 
       <!-- Progress Charts -->
-      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+      <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Progress Trend</h2>
-          <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800">
-            <button type="button" id="btn-chart-bw" onclick="setChartMetric('bw')" class="px-2.5 py-1 rounded-md text-[10px] font-black bg-emerald-500 text-slate-950 transition">Weight</button>
-            <button type="button" id="btn-chart-steps" onclick="setChartMetric('steps')" class="px-2.5 py-1 rounded-md text-[10px] font-black text-slate-400 transition">Steps</button>
+          <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Progress Trend</h2>
+          <div class="flex bg-black p-0.5 rounded-lg border border-zinc-800">
+            <button type="button" id="btn-chart-bw" onclick="setChartMetric('bw')" class="px-2.5 py-1 rounded-md text-[10px] font-black bg-[#f27e00] text-black transition">Weight</button>
+            <button type="button" id="btn-chart-steps" onclick="setChartMetric('steps')" class="px-2.5 py-1 rounded-md text-[10px] font-black text-zinc-400 transition">Steps</button>
           </div>
         </div>
-        <div id="progress-chart-container" class="h-28 flex items-center justify-center rounded-xl bg-slate-950 border border-slate-800 p-2">
-          <p class="text-[11px] text-slate-500">Log at least 2 days to see your trend</p>
+        <div id="progress-chart-container" class="h-28 flex items-center justify-center rounded-xl bg-black border border-zinc-800 p-2">
+          <p class="text-[11px] text-zinc-500">Log at least 2 days to see your trend</p>
         </div>
       </div>
 
@@ -137,9 +137,9 @@
     <section id="tab-workout" class="hidden space-y-4">
 
       <!-- Segmented Toggle: Today's Workout | Logbook History -->
-      <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button type="button" id="btn-wk-today" onclick="setWorkoutMode('today')" class="py-2 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 transition">Today's Workout</button>
-        <button type="button" id="btn-wk-history" onclick="setWorkoutMode('history')" class="py-2 rounded-lg text-xs font-extrabold text-slate-400 transition">Logbook History</button>
+      <div class="grid grid-cols-2 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+        <button type="button" id="btn-wk-today" onclick="setWorkoutMode('today')" class="py-2 rounded-lg text-xs font-extrabold bg-[#f27e00] text-black transition">Today's Workout</button>
+        <button type="button" id="btn-wk-history" onclick="setWorkoutMode('history')" class="py-2 rounded-lg text-xs font-extrabold text-zinc-400 transition">Logbook History</button>
       </div>
 
       <!-- TODAY'S WORKOUT PANEL -->
@@ -148,15 +148,15 @@
         <div id="workout-day-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
         <!-- Rest Timer Bar -->
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-2">
+        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3 flex items-center justify-between gap-2">
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rest Timer</p>
-            <p id="rest-timer-display" class="text-lg font-black text-emerald-400 tabular-nums leading-tight">01:30</p>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#fbe116]">Rest Timer</p>
+            <p id="rest-timer-display" class="text-lg font-black text-[#f27e00] tabular-nums leading-tight">01:30</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="startRestTimer(60)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">60s</button>
-            <button type="button" onclick="startRestTimer(90)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">90s</button>
-            <button type="button" onclick="startRestTimer(120)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">120s</button>
+            <button type="button" onclick="startRestTimer(60)" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-[10px] font-bold text-[#fefefe]">60s</button>
+            <button type="button" onclick="startRestTimer(90)" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-[10px] font-bold text-[#fefefe]">90s</button>
+            <button type="button" onclick="startRestTimer(120)" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-[10px] font-bold text-[#fefefe]">120s</button>
             <button type="button" onclick="stopRestTimer()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-[10px] font-bold text-rose-300">Stop</button>
           </div>
         </div>
@@ -165,7 +165,7 @@
         <div id="exercise-list" class="space-y-3"></div>
 
         <!-- Finish & Sync Button -->
-        <button type="button" onclick="finishAndSyncWorkout()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition">
+        <button type="button" onclick="finishAndSyncWorkout()" class="w-full py-3.5 rounded-2xl bg-[#f27e00] hover:bg-[#ff8f1a] text-black font-black text-sm shadow-lg shadow-[#f27e00]/20 transition">
           Finish &amp; Sync to Sheet
         </button>
       </div>
@@ -173,7 +173,7 @@
       <!-- LOGBOOK HISTORY PANEL -->
       <div id="wk-panel-history" class="hidden space-y-3">
         <div id="workout-history-list" class="space-y-3">
-          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-center text-xs text-slate-400">
+          <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 text-center text-xs text-zinc-400">
             No logged workouts yet.
           </div>
         </div>
@@ -185,142 +185,142 @@
     <section id="tab-checkin" class="hidden space-y-4">
 
       <!-- Segmented Toggle: Daily Log | Weekly Check-In -->
-      <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button type="button" id="btn-ci-daily" onclick="setCheckInMode('daily')" class="py-2 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 transition">Daily Log</button>
-        <button type="button" id="btn-ci-weekly" onclick="setCheckInMode('weekly')" class="py-2 rounded-lg text-xs font-extrabold text-slate-400 transition">Weekly Check-In</button>
+      <div class="grid grid-cols-2 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+        <button type="button" id="btn-ci-daily" onclick="setCheckInMode('daily')" class="py-2 rounded-lg text-xs font-extrabold bg-[#f27e00] text-black transition">Daily Log</button>
+        <button type="button" id="btn-ci-weekly" onclick="setCheckInMode('weekly')" class="py-2 rounded-lg text-xs font-extrabold text-zinc-400 transition">Weekly Check-In</button>
       </div>
 
       <!-- DAILY LOG PANEL -->
-      <form id="ci-panel-daily" onsubmit="submitDailyLog(event)" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
-        <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Daily Log</h2>
+      <form id="ci-panel-daily" onsubmit="submitDailyLog(event)" class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
+        <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Daily Log</h2>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-[10px] font-bold text-slate-400 uppercase">Bodyweight (kg)</label>
-            <input id="daily-bw" type="number" step="0.1" placeholder="86.4" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Bodyweight (kg)</label>
+            <input id="daily-bw" type="number" step="0.1" placeholder="86.4" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
           </div>
           <div>
-            <label class="text-[10px] font-bold text-slate-400 uppercase">Steps</label>
-            <input id="daily-steps" type="number" placeholder="9500" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Steps</label>
+            <input id="daily-steps" type="number" placeholder="9500" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
           </div>
           <div class="col-span-2">
-            <label class="text-[10px] font-bold text-slate-400 uppercase">Hydration (L)</label>
-            <input id="daily-hydration" type="number" step="0.1" placeholder="3.5" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Hydration (L)</label>
+            <input id="daily-hydration" type="number" step="0.1" placeholder="3.5" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <label class="text-[10px] font-bold text-slate-400 uppercase">Sleep (1–5)</label>
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Sleep (1–5)</label>
           <input id="daily-sleep" type="hidden" value="" />
           <div class="grid grid-cols-5 gap-1.5" data-rating-group="daily-sleep">
-            <button type="button" onclick="setRating('daily-sleep', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
-            <button type="button" onclick="setRating('daily-sleep', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
-            <button type="button" onclick="setRating('daily-sleep', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
-            <button type="button" onclick="setRating('daily-sleep', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
-            <button type="button" onclick="setRating('daily-sleep', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
+            <button type="button" onclick="setRating('daily-sleep', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
+            <button type="button" onclick="setRating('daily-sleep', 2)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">2</button>
+            <button type="button" onclick="setRating('daily-sleep', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
+            <button type="button" onclick="setRating('daily-sleep', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
+            <button type="button" onclick="setRating('daily-sleep', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <label class="text-[10px] font-bold text-slate-400 uppercase">Stress (1–5)</label>
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Stress (1–5)</label>
           <input id="daily-stress" type="hidden" value="" />
           <div class="grid grid-cols-5 gap-1.5" data-rating-group="daily-stress">
-            <button type="button" onclick="setRating('daily-stress', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
-            <button type="button" onclick="setRating('daily-stress', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
-            <button type="button" onclick="setRating('daily-stress', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
-            <button type="button" onclick="setRating('daily-stress', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
-            <button type="button" onclick="setRating('daily-stress', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
+            <button type="button" onclick="setRating('daily-stress', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
+            <button type="button" onclick="setRating('daily-stress', 2)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">2</button>
+            <button type="button" onclick="setRating('daily-stress', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
+            <button type="button" onclick="setRating('daily-stress', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
+            <button type="button" onclick="setRating('daily-stress', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
           </div>
         </div>
 
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase">Notes</label>
-          <textarea id="daily-notes" rows="2" placeholder="Energy, hunger, training notes..." class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none"></textarea>
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Notes</label>
+          <textarea id="daily-notes" rows="2" placeholder="Energy, hunger, training notes..." class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none"></textarea>
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">Save Daily Log</button>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#f27e00] hover:bg-[#ff8f1a] text-black font-black text-xs transition">Save Daily Log</button>
       </form>
 
       <!-- WEEKLY CHECK-IN PANEL -->
       <form id="ci-panel-weekly" onsubmit="submitWeeklyCheckIn(event)" class="hidden space-y-3">
         <!-- Measurements -->
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
-          <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Measurements (cm)</h2>
+        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
+          <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Measurements (cm)</h2>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Waist</label>
-              <input id="wk-waist" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Waist</label>
+              <input id="wk-waist" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
             </div>
             <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Hips</label>
-              <input id="wk-hips" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Hips</label>
+              <input id="wk-hips" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
             </div>
             <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Thighs</label>
-              <input id="wk-thighs" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Thighs</label>
+              <input id="wk-thighs" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
             </div>
             <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Arms</label>
-              <input id="wk-arms" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-emerald-500 outline-none" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Arms</label>
+              <input id="wk-arms" type="number" step="0.1" placeholder="cm" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none" />
             </div>
           </div>
         </div>
 
         <!-- Biofeedback (Quick Tap Buttons) -->
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
-          <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Biofeedback</h2>
+        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
+          <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Biofeedback</h2>
 
           <div class="space-y-1.5">
-            <label class="text-[10px] font-bold text-slate-400 uppercase">Energy (1–5)</label>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Energy (1–5)</label>
             <input id="wk-energy" type="hidden" value="" />
             <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-energy">
-              <button type="button" onclick="setRating('wk-energy', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
-              <button type="button" onclick="setRating('wk-energy', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
-              <button type="button" onclick="setRating('wk-energy', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
-              <button type="button" onclick="setRating('wk-energy', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
-              <button type="button" onclick="setRating('wk-energy', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
+              <button type="button" onclick="setRating('wk-energy', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
+              <button type="button" onclick="setRating('wk-energy', 2)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">2</button>
+              <button type="button" onclick="setRating('wk-energy', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
+              <button type="button" onclick="setRating('wk-energy', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
+              <button type="button" onclick="setRating('wk-energy', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
             </div>
           </div>
 
           <div class="space-y-1.5">
-            <label class="text-[10px] font-bold text-slate-400 uppercase">Digestion (1–5)</label>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Digestion (1–5)</label>
             <input id="wk-digestion" type="hidden" value="" />
             <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-digestion">
-              <button type="button" onclick="setRating('wk-digestion', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
-              <button type="button" onclick="setRating('wk-digestion', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
-              <button type="button" onclick="setRating('wk-digestion', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
-              <button type="button" onclick="setRating('wk-digestion', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
-              <button type="button" onclick="setRating('wk-digestion', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
+              <button type="button" onclick="setRating('wk-digestion', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
+              <button type="button" onclick="setRating('wk-digestion', 2)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">2</button>
+              <button type="button" onclick="setRating('wk-digestion', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
+              <button type="button" onclick="setRating('wk-digestion', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
+              <button type="button" onclick="setRating('wk-digestion', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
             </div>
           </div>
 
           <div class="space-y-1.5">
-            <label class="text-[10px] font-bold text-slate-400 uppercase">Stress (1–5)</label>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Stress (1–5)</label>
             <input id="wk-stress" type="hidden" value="" />
             <div class="grid grid-cols-5 gap-1.5" data-rating-group="wk-stress">
-              <button type="button" onclick="setRating('wk-stress', 1)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">1</button>
-              <button type="button" onclick="setRating('wk-stress', 2)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">2</button>
-              <button type="button" onclick="setRating('wk-stress', 3)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">3</button>
-              <button type="button" onclick="setRating('wk-stress', 4)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">4</button>
-              <button type="button" onclick="setRating('wk-stress', 5)" class="py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 transition">5</button>
+              <button type="button" onclick="setRating('wk-stress', 1)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">1</button>
+              <button type="button" onclick="setRating('wk-stress', 2)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">2</button>
+              <button type="button" onclick="setRating('wk-stress', 3)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">3</button>
+              <button type="button" onclick="setRating('wk-stress', 4)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">4</button>
+              <button type="button" onclick="setRating('wk-stress', 5)" class="py-2 rounded-xl bg-black border border-zinc-800 text-xs font-bold text-zinc-300 transition">5</button>
             </div>
           </div>
 
           <div>
-            <label class="text-[10px] font-bold text-slate-400 uppercase">Wins &amp; Struggles</label>
-            <textarea id="wk-wins" rows="2" placeholder="What went well this week?" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white outline-none"></textarea>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Wins &amp; Struggles</label>
+            <textarea id="wk-wins" rows="2" placeholder="What went well this week?" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] focus:border-[#f27e00] outline-none"></textarea>
           </div>
         </div>
 
         <!-- Conditional Menstrual Cycle Card (Female Only) -->
-        <div id="weekly-cycle-card" class="hidden rounded-2xl bg-slate-900/90 border border-rose-500/30 p-4 space-y-3">
+        <div id="weekly-cycle-card" class="hidden rounded-2xl bg-zinc-950 border border-rose-500/30 p-4 space-y-3">
           <h2 class="text-xs font-black uppercase tracking-widest text-rose-300">Menstrual Cycle</h2>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Cycle Day</label>
-              <input id="weekly-cycle-day" type="number" min="1" max="45" placeholder="e.g. 14" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white outline-none" />
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Cycle Day</label>
+              <input id="weekly-cycle-day" type="number" min="1" max="45" placeholder="e.g. 14" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none" />
             </div>
             <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Cycle Status</label>
-              <select id="weekly-cycle-status" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white outline-none">
+              <label class="text-[10px] font-bold text-zinc-400 uppercase">Cycle Status</label>
+              <select id="weekly-cycle-status" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-2.5 py-2 text-xs text-[#fefefe] outline-none">
                 <option value="">Select...</option>
                 <option value="On Period">On Period</option>
                 <option value="Luteal / PMS">Luteal / PMS</option>
@@ -331,37 +331,37 @@
             </div>
           </div>
           <div>
-            <label class="text-[10px] font-bold text-slate-400 uppercase">Cycle Notes</label>
-            <textarea id="weekly-cycle-notes" rows="2" placeholder="Symptoms, cramps, bloating, cravings..." class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white outline-none"></textarea>
+            <label class="text-[10px] font-bold text-zinc-400 uppercase">Cycle Notes</label>
+            <textarea id="weekly-cycle-notes" rows="2" placeholder="Symptoms, cramps, bloating, cravings..." class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none"></textarea>
           </div>
         </div>
 
         <!-- Progress Photos -->
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-black uppercase tracking-widest text-slate-300">Progress Photos</h2>
-            <a id="last-photos-link" href="#" target="_blank" rel="noopener" class="hidden text-[11px] font-bold text-emerald-400 hover:underline">Last Folder →</a>
+            <h2 class="text-xs font-black uppercase tracking-widest text-[#fbe116]">Progress Photos</h2>
+            <a id="last-photos-link" href="#" target="_blank" rel="noopener" class="hidden text-[11px] font-bold text-[#f27e00] hover:underline">Last Folder →</a>
           </div>
           <div class="grid grid-cols-3 gap-2.5 text-center">
-            <label class="rounded-2xl bg-slate-950 border-2 border-dashed border-slate-700 py-5 px-2 min-h-[96px] flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-emerald-500/50 active:scale-[0.98] transition">
+            <label class="rounded-2xl bg-black border-2 border-dashed border-zinc-700 py-5 px-2 min-h-[96px] flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-[#f27e00]/60 active:scale-[0.98] transition">
               <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelect('front', this)" />
               <span class="text-xl leading-none">📷</span>
-              <span id="photo-label-front" class="text-[11px] font-bold text-slate-300 block">Front</span>
+              <span id="photo-label-front" class="text-[11px] font-bold text-zinc-300 block">Front</span>
             </label>
-            <label class="rounded-2xl bg-slate-950 border-2 border-dashed border-slate-700 py-5 px-2 min-h-[96px] flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-emerald-500/50 active:scale-[0.98] transition">
+            <label class="rounded-2xl bg-black border-2 border-dashed border-zinc-700 py-5 px-2 min-h-[96px] flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-[#f27e00]/60 active:scale-[0.98] transition">
               <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelect('side', this)" />
               <span class="text-xl leading-none">📷</span>
-              <span id="photo-label-side" class="text-[11px] font-bold text-slate-300 block">Side</span>
+              <span id="photo-label-side" class="text-[11px] font-bold text-zinc-300 block">Side</span>
             </label>
-            <label class="rounded-2xl bg-slate-950 border-2 border-dashed border-slate-700 py-5 px-2 min-h-[96px] flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-emerald-500/50 active:scale-[0.98] transition">
+            <label class="rounded-2xl bg-black border-2 border-dashed border-zinc-700 py-5 px-2 min-h-[96px] flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-[#f27e00]/60 active:scale-[0.98] transition">
               <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelect('back', this)" />
               <span class="text-xl leading-none">📷</span>
-              <span id="photo-label-back" class="text-[11px] font-bold text-slate-300 block">Back</span>
+              <span id="photo-label-back" class="text-[11px] font-bold text-zinc-300 block">Back</span>
             </label>
           </div>
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition">
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#f27e00] hover:bg-[#ff8f1a] text-black font-black text-sm shadow-lg shadow-[#f27e00]/20 transition">
           Submit Weekly Check-In
         </button>
       </form>
@@ -371,17 +371,17 @@
   </main>
 
   <!-- BOTTOM NAVIGATION -->
-  <nav class="fixed bottom-0 inset-x-0 bg-slate-950/95 backdrop-blur border-t border-slate-800 z-40">
+  <nav class="fixed bottom-0 inset-x-0 bg-black/95 backdrop-blur border-t border-zinc-800 z-40">
     <div class="max-w-md mx-auto grid grid-cols-3 h-16">
-      <button type="button" id="nav-dashboard" onclick="switchTab('dashboard')" class="flex flex-col items-center justify-center gap-0.5 text-emerald-400 transition">
+      <button type="button" id="nav-dashboard" onclick="switchTab('dashboard')" class="flex flex-col items-center justify-center gap-0.5 text-[#f27e00] transition">
         <span class="text-base">▦</span>
         <span class="text-[10px] font-bold">Dashboard</span>
       </button>
-      <button type="button" id="nav-workout" onclick="switchTab('workout')" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 transition">
+      <button type="button" id="nav-workout" onclick="switchTab('workout')" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500 transition">
         <span class="text-base">⌷</span>
         <span class="text-[10px] font-bold">Workout</span>
       </button>
-      <button type="button" id="nav-checkin" onclick="switchTab('checkin')" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 transition">
+      <button type="button" id="nav-checkin" onclick="switchTab('checkin')" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500 transition">
         <span class="text-base">☑</span>
         <span class="text-[10px] font-bold">Check-In</span>
       </button>
@@ -389,25 +389,25 @@
   </nav>
 
   <!-- API SETTINGS MODAL -->
-  <div id="api-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
+  <div id="api-settings-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-zinc-950 border border-zinc-800 p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-white">Sheet API Settings</h3>
-        <button type="button" onclick="closeApiSettings()" class="text-slate-400 hover:text-white text-lg font-bold leading-none">&times;</button>
+        <h3 class="text-sm font-black text-[#fefefe]">Sheet API Settings</h3>
+        <button type="button" onclick="closeApiSettings()" class="text-zinc-400 hover:text-[#fefefe] text-lg font-bold leading-none">&times;</button>
       </div>
       <div class="space-y-3">
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase">Apps Script Web App URL</label>
-          <input id="setting-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white outline-none focus:border-emerald-500" />
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Apps Script Web App URL</label>
+          <input id="setting-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] outline-none focus:border-[#f27e00]" />
         </div>
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase">Client ID</label>
-          <input id="setting-client-id" type="text" placeholder="SHC_01" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white uppercase outline-none focus:border-emerald-500" />
+          <label class="text-[10px] font-bold text-zinc-400 uppercase">Client ID</label>
+          <input id="setting-client-id" type="text" placeholder="SHC_01" class="mt-1 w-full rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-[#fefefe] uppercase outline-none focus:border-[#f27e00]" />
         </div>
       </div>
       <div class="flex gap-2">
-        <button type="button" onclick="closeApiSettings()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Cancel</button>
-        <button type="button" onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-xs font-black text-slate-950">Save &amp; Sync</button>
+        <button type="button" onclick="closeApiSettings()" class="flex-1 py-2.5 rounded-xl bg-zinc-900 text-xs font-bold text-zinc-200">Cancel</button>
+        <button type="button" onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-[#f27e00] text-xs font-black text-black">Save &amp; Sync</button>
       </div>
     </div>
   </div>
@@ -470,13 +470,66 @@
       if (!group) return;
       group.querySelectorAll('button').forEach((btn, idx) => {
         const active = (idx + 1) === value;
-        btn.classList.toggle('bg-emerald-500', active);
-        btn.classList.toggle('text-slate-950', active);
-        btn.classList.toggle('border-emerald-400', active);
-        btn.classList.toggle('bg-slate-950', !active);
-        btn.classList.toggle('text-slate-300', !active);
-        btn.classList.toggle('border-slate-800', !active);
+        btn.classList.toggle('bg-[#f27e00]', active);
+        btn.classList.toggle('text-black', active);
+        btn.classList.toggle('border-[#f27e00]', active);
+        btn.classList.toggle('bg-black', !active);
+        btn.classList.toggle('text-zinc-300', !active);
+        btn.classList.toggle('border-zinc-800', !active);
       });
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'workout', 'checkin'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (nav) {
+          nav.classList.toggle('text-[#f27e00]', t === tab);
+          nav.classList.toggle('text-zinc-500', t !== tab);
+        }
+      });
+    }
+
+    function setDayMode(mode) {
+      const t = liveClientTargets[mode] || liveClientTargets.TD;
+      const kcal = document.getElementById('macro-kcal');
+      const pro = document.getElementById('macro-pro');
+      const carb = document.getElementById('macro-carb');
+      const fat = document.getElementById('macro-fat');
+      if (kcal) kcal.textContent = t.kcal;
+      if (pro) pro.textContent = `${t.pro}g`;
+      if (carb) carb.textContent = `${t.carbs}g`;
+      if (fat) fat.textContent = `${t.fat}g`;
+      document.getElementById('btn-mode-td')?.classList.toggle('bg-[#f27e00]', mode === 'TD');
+      document.getElementById('btn-mode-td')?.classList.toggle('text-black', mode === 'TD');
+      document.getElementById('btn-mode-td')?.classList.toggle('text-zinc-400', mode !== 'TD');
+      document.getElementById('btn-mode-rd')?.classList.toggle('bg-[#f27e00]', mode === 'RD');
+      document.getElementById('btn-mode-rd')?.classList.toggle('text-black', mode === 'RD');
+      document.getElementById('btn-mode-rd')?.classList.toggle('text-zinc-400', mode !== 'RD');
+    }
+
+    function setWorkoutMode(mode) {
+      document.getElementById('wk-panel-today')?.classList.toggle('hidden', mode !== 'today');
+      document.getElementById('wk-panel-history')?.classList.toggle('hidden', mode !== 'history');
+      document.getElementById('btn-wk-today')?.classList.toggle('bg-[#f27e00]', mode === 'today');
+      document.getElementById('btn-wk-today')?.classList.toggle('text-black', mode === 'today');
+      document.getElementById('btn-wk-today')?.classList.toggle('text-zinc-400', mode !== 'today');
+      document.getElementById('btn-wk-history')?.classList.toggle('bg-[#f27e00]', mode === 'history');
+      document.getElementById('btn-wk-history')?.classList.toggle('text-black', mode === 'history');
+      document.getElementById('btn-wk-history')?.classList.toggle('text-zinc-400', mode !== 'history');
+      if (mode === 'history') renderWorkoutHistory();
+    }
+
+    function setCheckInMode(mode) {
+      document.getElementById('ci-panel-daily')?.classList.toggle('hidden', mode !== 'daily');
+      document.getElementById('ci-panel-weekly')?.classList.toggle('hidden', mode !== 'weekly');
+      document.getElementById('btn-ci-daily')?.classList.toggle('bg-[#f27e00]', mode === 'daily');
+      document.getElementById('btn-ci-daily')?.classList.toggle('text-black', mode === 'daily');
+      document.getElementById('btn-ci-daily')?.classList.toggle('text-zinc-400', mode !== 'daily');
+      document.getElementById('btn-ci-weekly')?.classList.toggle('bg-[#f27e00]', mode === 'weekly');
+      document.getElementById('btn-ci-weekly')?.classList.toggle('text-black', mode === 'weekly');
+      document.getElementById('btn-ci-weekly')?.classList.toggle('text-zinc-400', mode !== 'weekly');
     }
 
     function switchTab(tab) {
@@ -606,29 +659,29 @@
       const el = document.getElementById('supplements-list');
       if (!el) return;
       if (!supplementsList || supplementsList.length === 0) {
-        el.innerHTML = `<p class="text-[11px] text-slate-500">No supplements assigned yet.</p>`;
+        el.innerHTML = `<p class="text-[11px] text-zinc-500">No supplements assigned yet.</p>`;
         return;
       }
       el.innerHTML = supplementsList.map(s => `
-        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex items-start justify-between gap-2">
+        <div class="rounded-xl bg-black border border-zinc-800 p-3 flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <p class="text-xs font-extrabold text-white">${s.Supplement_Name || ''}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">${[s.Dosage, s.Times_Per_Day, s.When_To_Take].filter(Boolean).join(' • ')}</p>
-            ${s.Notes ? `<p class="text-[10px] text-slate-500 mt-0.5">${s.Notes}</p>` : ''}
+            <p class="text-xs font-extrabold text-[#fefefe]">${s.Supplement_Name || ''}</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">${[s.Dosage, s.Times_Per_Day, s.When_To_Take].filter(Boolean).join(' • ')}</p>
+            ${s.Notes ? `<p class="text-[10px] text-zinc-500 mt-0.5">${s.Notes}</p>` : ''}
           </div>
-          ${s.Product_URL ? `<a href="${s.Product_URL}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300 shrink-0">Buy →</a>` : ''}
+          ${s.Product_URL ? `<a href="${s.Product_URL}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-[#f27e00]/15 border border-[#f27e00]/30 text-[10px] font-bold text-[#f27e00] shrink-0">Buy →</a>` : ''}
         </div>
       `).join('');
     }
 
     function setChartMetric(metric) {
       currentChartMetric = metric;
-      document.getElementById('btn-chart-bw')?.classList.toggle('bg-emerald-500', metric === 'bw');
-      document.getElementById('btn-chart-bw')?.classList.toggle('text-slate-950', metric === 'bw');
-      document.getElementById('btn-chart-bw')?.classList.toggle('text-slate-400', metric !== 'bw');
-      document.getElementById('btn-chart-steps')?.classList.toggle('bg-emerald-500', metric === 'steps');
-      document.getElementById('btn-chart-steps')?.classList.toggle('text-slate-950', metric === 'steps');
-      document.getElementById('btn-chart-steps')?.classList.toggle('text-slate-400', metric !== 'steps');
+      document.getElementById('btn-chart-bw')?.classList.toggle('bg-[#f27e00]', metric === 'bw');
+      document.getElementById('btn-chart-bw')?.classList.toggle('text-black', metric === 'bw');
+      document.getElementById('btn-chart-bw')?.classList.toggle('text-zinc-400', metric !== 'bw');
+      document.getElementById('btn-chart-steps')?.classList.toggle('bg-[#f27e00]', metric === 'steps');
+      document.getElementById('btn-chart-steps')?.classList.toggle('text-black', metric === 'steps');
+      document.getElementById('btn-chart-steps')?.classList.toggle('text-zinc-400', metric !== 'steps');
       renderProgressChart();
     }
 
@@ -639,7 +692,7 @@
         .map(p => Number(p[currentChartMetric]))
         .filter(v => !isNaN(v) && v > 0);
       if (vals.length < 2) {
-        box.innerHTML = `<p class="text-[11px] text-slate-500">Log at least 2 days to see your trend</p>`;
+        box.innerHTML = `<p class="text-[11px] text-zinc-500">Log at least 2 days to see your trend</p>`;
         return;
       }
       const w = 300, h = 80, pad = 6;
@@ -650,7 +703,7 @@
         const y = h - pad - ((v - min) / span) * (h - pad * 2);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(' ');
-      const stroke = currentChartMetric === 'bw' ? '#10b981' : '#38bdf8';
+      const stroke = currentChartMetric === 'bw' ? '#f27e00' : '#fbe116';
       box.innerHTML = `
         <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
           <polyline fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
@@ -663,7 +716,7 @@
       if (!el) return;
       const days = [...new Set(allPrograms.map(p => String(p.Day || '').trim()).filter(Boolean))];
       el.innerHTML = days.map(d => `
-        <button type="button" onclick="selectWorkoutDay('${d}')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition ${d === selectedDay ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-800'}">
+        <button type="button" onclick="selectWorkoutDay('${d}')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition ${d === selectedDay ? 'bg-[#f27e00] text-black border-[#f27e00]' : 'bg-zinc-950 text-zinc-300 border-zinc-800'}">
           ${d}
         </button>
       `).join('');
@@ -774,27 +827,27 @@
       list.innerHTML = exercises.map(ex => {
         const isCardio = /cardio|hiit/i.test(`${ex.category} ${ex.sessionName}`) || /min/i.test(String(ex.unit || ''));
         const demoBtn = ex.demoUrl
-          ? `<a href="${ex.demoUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 shrink-0">▶ DEMO</a>`
+          ? `<a href="${ex.demoUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[10px] font-bold text-[#fefefe] shrink-0">▶ DEMO</a>`
           : '';
         if (isCardio) {
           const isDone = Boolean(ex.sets[0] && ex.sets[0].done);
           return `
-            <div class="rounded-2xl bg-slate-900/90 border ${isDone ? 'border-emerald-500/40' : 'border-slate-800'} p-4 space-y-3">
+            <div class="rounded-2xl bg-zinc-950 border ${isDone ? 'border-[#f27e00]/60' : 'border-zinc-800'} p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2">
-                    ${ex.order ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-black">${ex.order}</span>` : ''}
-                    <h3 class="text-sm font-extrabold text-white">${ex.name}</h3>
+                    ${ex.order ? `<span class="px-1.5 py-0.5 rounded bg-[#f27e00]/15 text-[#fbe116] text-[10px] font-black">${ex.order}</span>` : ''}
+                    <h3 class="text-sm font-extrabold text-[#fefefe]">${ex.name}</h3>
                   </div>
-                  <p class="text-[11px] text-slate-400 mt-0.5">${ex.targetReps} ${ex.unit || ''}</p>
+                  <p class="text-[11px] text-zinc-400 mt-0.5">${ex.targetReps} ${ex.unit || ''}</p>
                 </div>
                 <div class="flex items-center gap-1.5">
                   ${demoBtn}
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${isDone ? 'Done' : 'Cardio'}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-[#f27e00]/20 text-[#fbe116]' : 'bg-zinc-900 text-zinc-400'}">${isDone ? 'Done' : 'Cardio'}</span>
                 </div>
               </div>
-              ${ex.notes ? `<div class="rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2 text-[11px] text-amber-300"><strong class="text-amber-400">Coach Note:</strong> ${ex.notes}</div>` : ''}
-              <button type="button" onclick="toggleCardioDone('${ex.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${isDone ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'}">
+              ${ex.notes ? `<div class="rounded-xl bg-black border border-zinc-800 px-3 py-2 text-[11px] text-[#fbe116]"><strong class="text-[#f27e00]">Coach Note:</strong> ${ex.notes}</div>` : ''}
+              <button type="button" onclick="toggleCardioDone('${ex.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${isDone ? 'bg-[#f27e00] text-black' : 'bg-zinc-900 hover:bg-zinc-800 text-[#fefefe] border border-zinc-700'}">
                 ${isDone ? 'Completed ✓' : 'Mark Cardio Done'}
               </button>
             </div>
@@ -802,46 +855,46 @@
         }
         const doneCount = ex.sets.filter(s => s.done).length;
         return `
-          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+          <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  ${ex.order ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-black">${ex.order}</span>` : ''}
-                  <h3 class="text-sm font-extrabold text-white">${ex.name}</h3>
+                  ${ex.order ? `<span class="px-1.5 py-0.5 rounded bg-[#f27e00]/15 text-[#fbe116] text-[10px] font-black">${ex.order}</span>` : ''}
+                  <h3 class="text-sm font-extrabold text-[#fefefe]">${ex.name}</h3>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">
-                  ${ex.sets.length} sets × ${ex.targetReps} ${ex.unit || ''}${ex.bestLabel ? ` • <span class="text-emerald-400 font-bold">${ex.bestLabel}</span>` : ''}
+                <p class="text-[11px] text-zinc-400 mt-0.5">
+                  ${ex.sets.length} sets × ${ex.targetReps} ${ex.unit || ''}${ex.bestLabel ? ` • <span class="text-[#fbe116] font-bold">${ex.bestLabel}</span>` : ''}
                 </p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 ${demoBtn}
-                <span class="text-[11px] font-bold text-slate-400">${doneCount}/${ex.sets.length}</span>
+                <span class="text-[11px] font-bold text-zinc-400">${doneCount}/${ex.sets.length}</span>
               </div>
             </div>
-            ${ex.notes ? `<div class="rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2 text-[11px] text-amber-300"><strong class="text-amber-400">Coach Note:</strong> ${ex.notes}</div>` : ''}
+            ${ex.notes ? `<div class="rounded-xl bg-black border border-zinc-800 px-3 py-2 text-[11px] text-[#fbe116]"><strong class="text-[#f27e00]">Coach Note:</strong> ${ex.notes}</div>` : ''}
             <div class="space-y-2">
-              <div class="grid grid-cols-12 gap-2 text-[9px] font-bold uppercase tracking-wider text-slate-500 px-1">
+              <div class="grid grid-cols-12 gap-2 text-[9px] font-bold uppercase tracking-wider text-zinc-500 px-1">
                 <span class="col-span-2">Set</span>
                 <span class="col-span-4">Weight (kg)</span>
                 <span class="col-span-4">Reps</span>
                 <span class="col-span-2 text-right">Done</span>
               </div>
               ${ex.sets.map((s, sIdx) => `
-                <div class="rounded-xl bg-slate-950 border ${s.done ? 'border-emerald-500/40' : 'border-slate-800'} p-2 space-y-1">
+                <div class="rounded-xl bg-black border ${s.done ? 'border-[#f27e00]/60' : 'border-zinc-800'} p-2 space-y-1">
                   <div class="grid grid-cols-12 gap-2 items-center">
-                    <span class="col-span-2 text-xs font-black text-slate-300">#${s.setNumber}</span>
+                    <span class="col-span-2 text-xs font-black text-zinc-300">#${s.setNumber}</span>
                     <input type="number" step="0.5" value="${s.weight}" placeholder="kg" oninput="updateSetField('${ex.id}', ${sIdx}, 'weight', this.value)"
-                      class="col-span-4 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white text-center outline-none focus:border-emerald-500" />
+                      class="col-span-4 rounded-lg bg-zinc-950 border border-zinc-700 px-2 py-1.5 text-xs text-[#fefefe] text-center outline-none focus:border-[#f27e00]" />
                     <input type="number" value="${s.reps}" placeholder="reps" oninput="updateSetField('${ex.id}', ${sIdx}, 'reps', this.value)"
-                      class="col-span-4 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white text-center outline-none focus:border-emerald-500" />
+                      class="col-span-4 rounded-lg bg-zinc-950 border border-zinc-700 px-2 py-1.5 text-xs text-[#fefefe] text-center outline-none focus:border-[#f27e00]" />
                     <div class="col-span-2 flex justify-end">
                       <button type="button" onclick="toggleSetDone('${ex.id}', ${sIdx})"
-                        class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black transition ${s.done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'}">✓</button>
+                        class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black transition ${s.done ? 'bg-[#f27e00] text-black' : 'bg-zinc-900 text-zinc-400 border border-zinc-700'}">✓</button>
                     </div>
                   </div>
                   <div class="flex items-center justify-between px-1">
-                    <span class="text-[10px] text-slate-500">${s.prevWeight || s.prevReps ? `Last: ${s.prevWeight || '-'}kg × ${s.prevReps || '-'}` : 'No previous log'}</span>
-                    <span id="pr-${ex.id}-${sIdx}" class="${s.isPR ? '' : 'hidden'} px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black">🏆 PR!</span>
+                    <span class="text-[10px] text-zinc-500">${s.prevWeight || s.prevReps ? `Last: ${s.prevWeight || '-'}kg × ${s.prevReps || '-'}` : 'No previous log'}</span>
+                    <span id="pr-${ex.id}-${sIdx}" class="${s.isPR ? '' : 'hidden'} px-1.5 py-0.5 rounded bg-[#fbe116]/20 text-[#fbe116] text-[9px] font-black">🏆 PR!</span>
                   </div>
                 </div>
               `).join('')}
