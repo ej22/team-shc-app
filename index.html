@@ -855,19 +855,19 @@
       const el = document.getElementById('workout-history-list');
       if (!el) return;
       if (!workoutHistory || workoutHistory.length === 0) {
-        el.innerHTML = `<div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-center text-xs text-slate-400">No logged workouts yet.</div>`;
+        el.innerHTML = `<div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 text-center text-xs text-zinc-400">No logged workouts yet.</div>`;
         return;
       }
       el.innerHTML = workoutHistory.map(sess => `
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-white">${sess.sessionName}</h3>
-            <span class="text-[10px] font-bold text-slate-400">${sess.date}</span>
+            <h3 class="text-sm font-extrabold text-[#fefefe]">${sess.sessionName}</h3>
+            <span class="text-[10px] font-bold text-zinc-400">${sess.date}</span>
           </div>
           <div class="space-y-1.5">
             ${(sess.exercises || []).map(ex => `
-              <div class="text-[11px] text-slate-300">
-                <span class="font-bold text-emerald-400">${ex.name}:</span>
+              <div class="text-[11px] text-zinc-300">
+                <span class="font-bold text-[#f27e00]">${ex.name}:</span>
                 ${(ex.sets || []).map(st => `${st.weight || '-'}kg×${st.reps || '-'}`).join(', ')}
               </div>
             `).join('')}
