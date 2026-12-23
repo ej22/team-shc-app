@@ -419,7 +419,7 @@
 
   <!-- 5-TAB BOTTOM NAVIGATION BAR -->
   <nav class="safe-bottom fixed bottom-0 inset-x-0 z-40 bg-black/95 backdrop-blur-md border-t border-zinc-900">
-    <div class="max-w-md mx-auto grid grid-cols-5 h-16 items-center text-center">
+    <div id="bottom-nav-grid" class="max-w-md mx-auto grid grid-cols-5 h-16 items-center text-center">
       <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center gap-1 text-[#f27e00]">
         <span class="text-lg leading-none">▦</span>
         <span class="text-[10px] font-bold">Today</span>
@@ -554,6 +554,51 @@
       const isToday = mode === 'today';
       document.getElementById('btn-dl-today').className = `px-3 py-1 rounded-md text-[11px] ${isToday ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
       document.getElementById('btn-dl-yesterday').className = `px-3 py-1 rounded-md text-[11px] ${!isToday ? 'font-extrabold bg-[#f27e00] text-black' : 'font-bold text-zinc-400'}`;
+      populateDailyLogForDate();
+    }
+
+    function setRatingValue(containerId, inputId, val) {
+      const container = document.getElementById(containerId);
+      const input = document.getElementById(inputId);
+      if (!container || !input) return;
+      const num = val !== '' && val != null ? Number(val) : 0;
+      input.value = num ? String(num) : '';
+      Array.from(container.children).forEach((b, idx) => {
+        b.className = (num && idx + 1 === num)
+          ? 'py-2 rounded-lg bg-[#f27e00] border border-[#f27e00] text-xs font-extrabold text-black transition'
+          : 'py-2 rounded-lg bg-black border border-zinc-800 text-xs font-bold text-zinc-400 transition';
+      });
+    }
+
+    function populateDailyLogForDate() {
+      const d = new Date();
+      if (dailyLogDateMode === 'yesterday') d.setDate(d.getDate() - 1);
+      const key = formatDateDMY(d);
+      const byDate = appData.dailyLogsByDate || {};
+      const entry = byDate[key] || (dailyLogDateMode === 'today' && appData.latestDailyLog && String(appData.latestDailyLog.Date || '').trim() === key ? appData.latestDailyLog : null);
+
+      const fields = [
+        ['dl-bw', entry ? entry.Bodyweight_kg : ''],
+        ['dl-steps', entry ? entry.Steps : ''],
+        ['dl-water', entry ? entry.Hydration_L : ''],
+        ['dl-notes', entry ? entry.Client_Notes : '']
+      ];
+      fields.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = val !== '' && val != null ? val : '';
+        el.classList.toggle('saved-field', val !== '' && val != null);
+      });
+
+      setRatingValue('dl-sleep-btns', 'dl-sleep', entry ? entry.Sleep_1_to_5 : '');
+      setRatingValue('dl-stress-btns', 'dl-stress', entry ? entry.Stress_1_to_5 : '');
+
+      dailyTrained = Boolean(entry && (entry.Trained === true || String(entry.Trained).toUpperCase() === 'TRUE'));
+      const btn = document.getElementById('dl-trained-btn');
+      if (btn) {
+        btn.textContent = dailyTrained ? '✓ Done' : 'Tap if done';
+        btn.className = `mt-1 w-full rounded-xl px-3 py-2.5 text-xs font-extrabold transition ${dailyTrained ? 'bg-[#f27e00] text-black' : 'bg-black border border-zinc-800 text-zinc-400'}`;
+      }
     }
 
     function toggleDailyTrained() {
@@ -657,6 +702,28 @@
       }
 
       list.innerHTML = dayExercises.map((ex, idx) => {
+        const catStr = `${ex.Category || ''} ${ex.Session_Name || ''}`.toLowerCase();
+        const isCardio = catStr.includes('cardio') || catStr.includes('hiit');
+        const demoBtn = ex.Demo_Video_URL ? `<a href="${ex.Demo_Video_URL}" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#fbe116] text-black text-[10px] font-extrabold shrink-0">▶ DEMO</a>` : '';
+
+        if (isCardio) {
+          return `
+            <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3" data-cardio-idx="${idx}" data-session="${ex.Session_Name || ''}" data-order="${ex.Order || ''}" data-name="${ex.Exercise_Name || ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-[#f27e00]/20 text-[#f27e00] text-[10px] font-extrabold">${ex.Order || idx + 1}</span>
+                    <h3 class="text-sm font-bold text-[#fefefe]">${ex.Exercise_Name}</h3>
+                  </div>
+                  <p class="text-[11px] text-zinc-400 mt-0.5">${ex.Target_Reps || '--'} ${ex.Unit || 'mins'} • Cardio</p>
+                </div>
+                ${demoBtn}
+              </div>
+              ${ex.Coach_Notes ? `<p class="text-[11px] text-[#fbe116] bg-black rounded-lg px-2.5 py-1.5 border border-zinc-900"><strong>Note:</strong> ${ex.Coach_Notes}</p>` : ''}
+              <button type="button" onclick="toggleCardioDone(this)" data-done="false" class="cardio-done-btn w-full py-2.5 rounded-xl bg-black border border-zinc-800 text-zinc-400 text-xs font-extrabold transition">Mark Cardio Done</button>
+            </div>`;
+        }
+
         const key = String(ex.Exercise_Name || '').trim().toLowerCase();
         const prev = (appData.lastLogs || {})[key] || {};
         let bestTxt = '';
@@ -665,7 +732,6 @@
           if (!isNaN(w) && !isNaN(r) && w > 0) bestTxt = `Best: ${w}kg × ${r}`;
         });
         const sets = Math.max(1, Number(ex.Target_Sets) || 3);
-        const demoBtn = ex.Demo_Video_URL ? `<a href="${ex.Demo_Video_URL}" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#fbe116] text-black text-[10px] font-extrabold shrink-0">▶ DEMO</a>` : '';
         const setRows = Array.from({ length: sets }, (_, i) => {
           const sn = i + 1;
           const p = prev[sn] || {};
@@ -694,6 +760,13 @@
             <div class="space-y-1.5">${setRows}</div>
           </div>`;
       }).join('');
+    }
+
+    function toggleCardioDone(btn) {
+      const done = btn.dataset.done === 'true';
+      btn.dataset.done = String(!done);
+      btn.textContent = !done ? '✓ Cardio Done' : 'Mark Cardio Done';
+      btn.className = `cardio-done-btn w-full py-2.5 rounded-xl text-xs font-extrabold transition ${!done ? 'bg-[#f27e00] text-black' : 'bg-black border border-zinc-800 text-zinc-400'}`;
     }
 
     function resetWorkoutSavedCard() {
@@ -731,6 +804,8 @@
     function renderDashboard() {
       const c = appData.client || {};
       const stats = appData.weeklyStats || {};
+      const programs = appData.programs || [];
+      const todayName = WEEKDAYS[new Date().getDay()];
       document.getElementById('client-greeting').textContent = `Hi, ${String(c.Name || 'Client').split(' ')[0]}`;
       document.getElementById('badge-goal').textContent = `🎯 ${c.Goal || 'Goal'}`;
       document.getElementById('badge-streak').textContent = `🔥 ${stats.streak || 0}-day streak`;
@@ -767,29 +842,29 @@
         fbCard.classList.add('hidden');
       }
 
-      // Next session aligned to actual weekday
-      const programs = appData.programs || [];
-      const todayName = WEEKDAYS[new Date().getDay()];
-      let nextProg = programs.find(p => String(p.Day || '').trim().toLowerCase() === todayName.toLowerCase());
-      let dayLabel = `Planned for Today (${todayName})`;
-      if (!nextProg && programs.length) {
-        nextProg = programs[0];
-        dayLabel = `Next up: ${nextProg.Day}`;
-      }
-      if (nextProg) {
-        selectedDay = String(nextProg.Day || todayName).trim();
-        document.getElementById('next-session-name').textContent = nextProg.Session_Name || 'Workout';
-        document.getElementById('next-session-day').textContent = dayLabel;
-      }
-
-      // Weekly Split
+      // Weekly Split (Full 7 Days, Monday -> Sunday)
       const splitMap = {};
       programs.forEach(p => { if (p.Day && !splitMap[p.Day]) splitMap[p.Day] = p.Session_Name || 'Workout'; });
-      document.getElementById('weekly-split-list').innerHTML = Object.keys(splitMap).map(d => `
+      const orderedDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      document.getElementById('weekly-split-list').innerHTML = orderedDays.map(d => {
+        const session = splitMap[d] || 'Rest Day';
+        const isRest = !splitMap[d];
+        return `
         <div class="flex justify-between py-2">
-          <span class="${d === todayName ? 'text-[#f27e00] font-bold' : 'text-zinc-300'}">${d}</span>
-          <span class="text-[#fefefe] font-medium">${splitMap[d]}</span>
-        </div>`).join('') || '<p class="text-zinc-500 py-2">No split scheduled yet.</p>';
+          <span class="${d === todayName ? 'text-[#f27e00] font-bold' : (isRest ? 'text-zinc-500' : 'text-zinc-300')}">${d}</span>
+          <span class="${isRest ? 'text-zinc-500 italic' : 'text-[#fefefe] font-medium'}">${session}</span>
+        </div>`;
+      }).join('');
+
+      // Hide Food tab if Meal_Plan is empty
+      const hasMealPlan = (appData.mealPlan || []).length > 0;
+      const foodNav = document.getElementById('nav-food');
+      const navGrid = document.getElementById('bottom-nav-grid');
+      if (foodNav && navGrid) {
+        foodNav.classList.toggle('hidden', !hasMealPlan);
+        navGrid.classList.toggle('grid-cols-5', hasMealPlan);
+        navGrid.classList.toggle('grid-cols-4', !hasMealPlan);
+      }
 
       // Supplements
       const sups = appData.supplements || [];
@@ -811,6 +886,7 @@
       renderWorkoutTab();
       renderMealPlan();
       renderPhotoComparison();
+      populateDailyLogForDate();
     }
 
     async function fetchData() {
@@ -828,11 +904,6 @@
         if (json.status === 'ok') {
           appData = json;
           renderDashboard();
-          if (json.latestDailyLog) {
-            if (json.latestDailyLog.Bodyweight_kg) { const el = document.getElementById('dl-bw'); el.value = json.latestDailyLog.Bodyweight_kg; el.classList.add('saved-field'); }
-            if (json.latestDailyLog.Steps) { const el = document.getElementById('dl-steps'); el.value = json.latestDailyLog.Steps; el.classList.add('saved-field'); }
-            if (json.latestDailyLog.Hydration_L) { const el = document.getElementById('dl-water'); el.value = json.latestDailyLog.Hydration_L; el.classList.add('saved-field'); }
-          }
         }
       } catch (e) {
         showToast('Using offline preview data');
@@ -862,12 +933,18 @@
           sets.push({ sessionName: r.dataset.session, order: r.dataset.order, exerciseName: r.dataset.name, setNumber: Number(r.dataset.set), weight: w, reps, rpe, completed: true });
         }
       });
-      if (!sets.length) { showToast('Enter at least one set first'); return; }
-      await postPayload({ type: 'workout', sets, sessionNotes: document.getElementById('wk-session-notes').value });
-      document.getElementById('workout-saved-title').textContent = `${sets.length} sets logged!`;
+      document.querySelectorAll('[data-cardio-idx]').forEach(c => {
+        const btn = c.querySelector('.cardio-done-btn');
+        if (btn && btn.dataset.done === 'true') {
+          sets.push({ sessionName: c.dataset.session, order: c.dataset.order, exerciseName: c.dataset.name, setNumber: 1, weight: 'Cardio', reps: 'Done', rpe: '', completed: true });
+        }
+      });
+      if (!sets.length) { showToast('Enter at least one set or mark cardio done'); return; }
+      const sessionNotes = document.getElementById('wk-session-notes')?.value || '';
+      await postPayload({ type: 'workout', sets, sessionNotes });
       document.getElementById('workout-active-container').classList.add('hidden');
+      document.getElementById('workout-saved-title').textContent = `${sets.length} Set${sets.length > 1 ? 's' : ''} Logged!`;
       document.getElementById('workout-saved-card').classList.remove('hidden');
-      showToast('Workout synced!');
     }
 
     async function submitDailyLog(e) {
