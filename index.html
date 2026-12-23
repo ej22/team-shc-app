@@ -532,59 +532,6 @@
       document.getElementById('btn-ci-weekly')?.classList.toggle('text-zinc-400', mode !== 'weekly');
     }
 
-    function switchTab(tab) {
-      ['dashboard', 'workout', 'checkin'].forEach(t => {
-        const panel = document.getElementById(`tab-${t}`);
-        const nav = document.getElementById(`nav-${t}`);
-        if (panel) panel.classList.toggle('hidden', t !== tab);
-        if (nav) {
-          nav.classList.toggle('text-emerald-400', t === tab);
-          nav.classList.toggle('text-slate-400', t !== tab);
-        }
-      });
-    }
-
-    function setDayMode(mode) {
-      const t = liveClientTargets[mode] || liveClientTargets.TD;
-      const kcal = document.getElementById('macro-kcal');
-      const pro = document.getElementById('macro-pro');
-      const carb = document.getElementById('macro-carb');
-      const fat = document.getElementById('macro-fat');
-      if (kcal) kcal.textContent = t.kcal;
-      if (pro) pro.textContent = `${t.pro}g`;
-      if (carb) carb.textContent = `${t.carbs}g`;
-      if (fat) fat.textContent = `${t.fat}g`;
-      document.getElementById('btn-mode-td')?.classList.toggle('bg-emerald-500', mode === 'TD');
-      document.getElementById('btn-mode-td')?.classList.toggle('text-slate-950', mode === 'TD');
-      document.getElementById('btn-mode-td')?.classList.toggle('text-slate-400', mode !== 'TD');
-      document.getElementById('btn-mode-rd')?.classList.toggle('bg-emerald-500', mode === 'RD');
-      document.getElementById('btn-mode-rd')?.classList.toggle('text-slate-950', mode === 'RD');
-      document.getElementById('btn-mode-rd')?.classList.toggle('text-slate-400', mode !== 'RD');
-    }
-
-    function setWorkoutMode(mode) {
-      document.getElementById('wk-panel-today')?.classList.toggle('hidden', mode !== 'today');
-      document.getElementById('wk-panel-history')?.classList.toggle('hidden', mode !== 'history');
-      document.getElementById('btn-wk-today')?.classList.toggle('bg-emerald-500', mode === 'today');
-      document.getElementById('btn-wk-today')?.classList.toggle('text-slate-950', mode === 'today');
-      document.getElementById('btn-wk-today')?.classList.toggle('text-slate-400', mode !== 'today');
-      document.getElementById('btn-wk-history')?.classList.toggle('bg-emerald-500', mode === 'history');
-      document.getElementById('btn-wk-history')?.classList.toggle('text-slate-950', mode === 'history');
-      document.getElementById('btn-wk-history')?.classList.toggle('text-slate-400', mode !== 'history');
-      if (mode === 'history') renderWorkoutHistory();
-    }
-
-    function setCheckInMode(mode) {
-      document.getElementById('ci-panel-daily')?.classList.toggle('hidden', mode !== 'daily');
-      document.getElementById('ci-panel-weekly')?.classList.toggle('hidden', mode !== 'weekly');
-      document.getElementById('btn-ci-daily')?.classList.toggle('bg-emerald-500', mode === 'daily');
-      document.getElementById('btn-ci-daily')?.classList.toggle('text-slate-950', mode === 'daily');
-      document.getElementById('btn-ci-daily')?.classList.toggle('text-slate-400', mode !== 'daily');
-      document.getElementById('btn-ci-weekly')?.classList.toggle('bg-emerald-500', mode === 'weekly');
-      document.getElementById('btn-ci-weekly')?.classList.toggle('text-slate-950', mode === 'weekly');
-      document.getElementById('btn-ci-weekly')?.classList.toggle('text-slate-400', mode !== 'weekly');
-    }
-
     function openTodaySession() {
       switchTab('workout');
       setWorkoutMode('today');
